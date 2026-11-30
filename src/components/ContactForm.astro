@@ -9,6 +9,9 @@ const siteKey = import.meta.env.DEV
 
 <form id="contact" method="POST" action="/api/contact" aria-label="Contact" class="flex flex-col gap-3.5">
     <SectionHeading>Contact Me</SectionHeading>
+    <p id="contact-prompt" class="font-mono text-xs" style="color: var(--color-secondary);">
+        Up to 140 characters. Leave an email if you want a reply.
+    </p>
 
     <div class="contact-frame">
         <div class="contact-input">
@@ -18,7 +21,7 @@ const siteKey = import.meta.env.DEV
                 required
                 rows="1"
                 maxlength="140"
-                placeholder=" "
+                placeholder="Leave a message"
                 aria-label="Message"
                 aria-describedby="contact-prompt contact-count"
                 class="contact-textarea font-redaction-35 text-[18px]"
@@ -35,7 +38,7 @@ const siteKey = import.meta.env.DEV
     </div>
     <p id="contact-count-alert" role="status" class="sr-only"></p>
 
-    <div id="contact-email" hidden class="flex flex-col gap-1.5">
+    <div id="contact-email" class="flex flex-col gap-1.5">
         <label for="contact-email-input" class="font-mono text-xs" style="color: var(--color-secondary);">
             Reply-to email (optional)
         </label>
@@ -45,6 +48,7 @@ const siteKey = import.meta.env.DEV
             name="email"
             autocomplete="email"
             maxlength="254"
+            placeholder="you@example.com"
             class="contact-email font-redaction-35 text-[18px]"
         />
     </div>
@@ -55,28 +59,40 @@ const siteKey = import.meta.env.DEV
     <button
         type="submit"
         class="contact-submit w-full px-3 py-2.5 font-redaction-35 text-[18px] disabled:opacity-50"
-        style="background: var(--color-verified); color: var(--color-on-verified); text-decoration-line: none;"
+        style="text-decoration-line: none;"
     >
         Send Message
     </button>
 
-    <p id="contact-status" role="status" hidden class="border px-4 py-3 text-sm"></p>
+    <p id="contact-status" role="status" hidden class="rounded-lg border px-4 py-3 text-sm"></p>
 </form>
 
 <style>
-    /* Dotted rules either side of the heading, like a carrier signal. */
-    .contact-rule {
-        flex: 1;
-        border-top: 2px dotted var(--color-paper-line);
-    }
     .contact-frame,
     .contact-email {
         border: 2px solid var(--color-verified);
+        border-radius: 0.5rem;
         background: var(--color-surface);
         color: var(--color-ink);
     }
     .contact-email {
         padding: 0.5rem 0.75rem;
+    }
+    .contact-email::placeholder {
+        color: var(--color-secondary);
+        opacity: 1;
+    }
+    .contact-frame {
+        overflow: hidden;
+    }
+    .contact-submit {
+        border-radius: 0.5rem;
+        background: var(--color-action);
+        color: var(--color-on-action);
+        transition: background-color 0.15s ease;
+    }
+    .contact-submit:hover:not(:disabled) {
+        background: var(--color-action-hover);
     }
     .contact-submit:focus-visible {
         outline: 3px solid var(--color-focus);
@@ -177,15 +193,9 @@ const siteKey = import.meta.env.DEV
         const message = form.querySelector<HTMLTextAreaElement>('#contact-message');
         const count = document.getElementById('contact-count');
         const countAlert = document.getElementById('contact-count-alert');
-        const emailRow = document.getElementById('contact-email');
         const idleLabel = button?.textContent?.trim() || 'Send Message';
 
         let widgetId: string | undefined;
-
-        // Reveal the optional email field the first time the message field is used.
-        message?.addEventListener('focus', () => {
-            if (emailRow) emailRow.hidden = false;
-        });
 
         const updateCount = () => {
             if (!message || !count) return;
@@ -227,7 +237,7 @@ const siteKey = import.meta.env.DEV
             try {
                 const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
                 if (response.status === 429) {
-			show('error', 'Only one message per hour, please try again later.');
+                    show('error', 'Only one message per hour, please try again later.');
                     return;
                 }
                 if (!response.ok) throw new Error(String(response.status));
