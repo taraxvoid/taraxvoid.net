@@ -64,18 +64,14 @@ const siteKey = import.meta.env.DEV
         Send Message
     </button>
 
-    <p id="contact-status" role="status" hidden class="border px-4 py-3 text-sm"></p>
+    <p id="contact-status" role="status" hidden class="rounded-lg border px-4 py-3 text-sm"></p>
 </form>
 
 <style>
-    /* Dotted rules either side of the heading, like a carrier signal. */
-    .contact-rule {
-        flex: 1;
-        border-top: 2px dotted var(--color-paper-line);
-    }
     .contact-frame,
     .contact-email {
         border: 2px solid var(--color-verified);
+        border-radius: 0.5rem;
         background: var(--color-surface);
         color: var(--color-ink);
     }
@@ -86,7 +82,11 @@ const siteKey = import.meta.env.DEV
         color: var(--color-secondary);
         opacity: 1;
     }
+    .contact-frame {
+        overflow: hidden;
+    }
     .contact-submit {
+        border-radius: 0.5rem;
         background: var(--color-action);
         color: var(--color-on-action);
         transition: background-color 0.15s ease;
@@ -237,7 +237,7 @@ const siteKey = import.meta.env.DEV
             try {
                 const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
                 if (response.status === 429) {
-			show('error', 'Only one message per hour, please try again later.');
+                    show('error', 'Only one message per hour, please try again later.');
                     return;
                 }
                 if (!response.ok) throw new Error(String(response.status));
