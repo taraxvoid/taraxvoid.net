@@ -12,6 +12,13 @@
         "CONTACT_TO": "void@taraxvoid.net"
         // void@ is routed to me on cloudflare's end (avoiding putting my personal email in this potentially public config)
     },
+    "send_email": [
+        {
+            // Free tier: only delivers to verified Email Routing destinations.
+            "name": "EMAIL",
+            "allowed_sender_addresses": ["contact@taraxvoid.net"]
+        }
+    ],
     "kv_namespaces": [
         {
             "binding": "RATE_LIMIT",
