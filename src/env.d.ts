@@ -8,7 +8,5 @@ declare const __GIT_REV__: string
 declare namespace Cloudflare {
     interface Env {
         TURNSTILE_SECRET: string
-        RESEND_API_KEY: string
-        CONTACT_DRY_RUN?: string
     }
 }

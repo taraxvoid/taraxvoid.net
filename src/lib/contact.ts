@@ -37,8 +37,8 @@ export const rateLimitKey = (ip: string) => `contact:${ip}`
 
 export const buildEmail = (input: ContactInput, from: string, to: string) => ({
     from,
-    to: [to],
+    to,
     subject: 'taraxvoid.net contact',
     text: input.message,
-    ...(input.email ? { reply_to: input.email } : {}),
+    ...(input.email ? { replyTo: input.email } : {}),
 })

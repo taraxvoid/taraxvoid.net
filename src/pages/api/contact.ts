@@ -89,28 +89,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         expirationTtl: RATE_LIMIT_TTL_SECONDS,
     })
 
-    // Local dev only: log instead of sending. Never set in wrangler.jsonc or prod secrets.
-    if (env.CONTACT_DRY_RUN === '1') {
-        console.log(
-            'contact dry run',
+    try {
+        await env.EMAIL.send(
             buildEmail(parsed.data, env.CONTACT_FROM, env.CONTACT_TO),
         )
-        return Response.json({ ok: true })
-    }
-
-    try {
-        const send = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-                Authorization: `Bearer ${env.RESEND_API_KEY}`,
-                'Content-Type': 'application/json',
-            },
-            signal: AbortSignal.timeout(10_000),
-            body: JSON.stringify(
-                buildEmail(parsed.data, env.CONTACT_FROM, env.CONTACT_TO),
-            ),
-        })
-        if (!send.ok) throw new Error(`resend ${send.status}`)
     } catch (error) {
         console.error('contact delivery failed', error)
         await env.RATE_LIMIT.delete(limitKey)

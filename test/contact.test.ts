@@ -67,18 +67,18 @@ describe('buildEmail', () => {
             'inbox@example.com',
         )
         expect(email.from).toBe('contact@taraxvoid.net')
-        expect(email.to).toEqual(['inbox@example.com'])
+        expect(email.to).toBe('inbox@example.com')
         expect(email.text).toBe('hi')
-        expect(email).not.toHaveProperty('reply_to')
+        expect(email).not.toHaveProperty('replyTo')
     })
 
-    it('sets reply_to when the sender left an email', () => {
+    it('sets replyTo when the sender left an email', () => {
         const email = buildEmail(
             { message: 'hi', email: 'me@example.com' },
             'a@b.co',
             'c@d.co',
         )
-        expect(email.reply_to).toBe('me@example.com')
+        expect(email.replyTo).toBe('me@example.com')
     })
 })
 
