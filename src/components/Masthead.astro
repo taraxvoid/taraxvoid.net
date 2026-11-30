@@ -54,6 +54,7 @@ const onResume = active === 'resume'
         align-items: center;
         gap: 0.75rem 0.5rem;
         border-inline: 2px solid var(--color-ink);
+        border-bottom: 2px solid var(--color-ink);
         padding: 0.875rem 0.75rem;
     }
     @media (min-width: 40rem) {
@@ -95,13 +96,23 @@ const onResume = active === 'resume'
         align-items: center;
         justify-content: flex-end;
         gap: 0.5rem;
+        /* Vertical rule between the name and the controls. */
+        align-self: stretch;
+        border-left: 1px solid var(--color-paper-line);
+        padding-left: 0.75rem;
     }
-    /* Resume is the primary action, so it is filled on every page. */
+    @media (min-width: 40rem) {
+        .masthead-actions {
+            padding-left: 1.5rem;
+        }
+    }
+    /* Resume is the primary action, so it is filled on every page, in the
+       muted action purple so it doesn't outshout the name. */
     a.masthead-nav-link {
         display: inline-block;
-        border: 1px solid var(--color-verified);
-        background: var(--color-verified);
-        color: var(--color-on-verified);
+        border: 1px solid var(--color-action);
+        background: var(--color-action);
+        color: var(--color-on-action);
         text-decoration: none;
         transition:
             background-color 0.15s ease,
@@ -110,8 +121,8 @@ const onResume = active === 'resume'
     }
     a.masthead-nav-link:hover,
     a.masthead-nav-link:focus-visible {
-        background: var(--color-verified-hover);
-        border-color: var(--color-verified-hover);
-        color: var(--color-on-verified);
+        background: var(--color-action-hover);
+        border-color: var(--color-action-hover);
+        color: var(--color-on-action);
     }
 </style>

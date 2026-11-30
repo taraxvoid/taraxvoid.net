@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro'
 import Masthead from '../components/Masthead.astro'
 import Pitch from '../components/Pitch.astro'
 import ProjectSections from '../components/ProjectSections.astro'
+import SectionHeading from '../components/SectionHeading.astro'
 import Layout from '../layouts/Layout.astro'
 ---
 
@@ -20,9 +21,14 @@ import Layout from '../layouts/Layout.astro'
 
             <main>
                 <h1 class="sr-only">Tara \X/ Void</h1>
-                <div class="mx-auto flex max-w-[620px] flex-col gap-3.5 pb-9 pt-5 sm:pb-10 sm:pt-6">
+                <div class="mx-auto flex max-w-[620px] flex-col gap-3.5 pb-9 pt-1 sm:pb-10 sm:pt-2">
+                    <SectionHeading rule={false}>Summary</SectionHeading>
                     <DossierRow label="Role" emphasis>
-                        <span class="font-redaction-35 text-[15px] tracking-wide">Platform Engineer: Developer Experience &amp; Security</span>
+                        <span class="font-redaction-35 text-[15px] tracking-wide">Platform Engineer</span>
+                    </DossierRow>
+
+                    <DossierRow label="Specialty" emphasis>
+                        <span class="font-redaction-35 text-[15px] tracking-wide">Developer Experience &amp; Security</span>
                     </DossierRow>
 
                     <DossierRow label="Pronouns" emphasis>
