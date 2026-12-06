@@ -10,6 +10,9 @@ interface Props {
 const { title, description } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site).href
 const siteName = 'Tara \\X/ Void'
+const ogImage = new URL('/og.png', Astro.site).href
+const ogImageAlt =
+    'TXV.sh, Tara \\X/ Void: platform, DevEx and security engineer'
 const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -80,29 +83,34 @@ const jsonLd = {
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonical} />
         <meta property="og:locale" content="en_US" />
-        <meta name="twitter:card" content="summary" />
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={ogImageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={ogImage} />
+        <meta name="twitter:image:alt" content={ogImageAlt} />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="sitemap" href="/sitemap-index.xml" />
         <link rel="alternate" type="text/markdown" href="/resume.md" title="Resume (Markdown)" />
         <link rel="alternate" type="application/json" href="/resume.json" title="Resume (JSON)" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
         <link rel="me" href="https://github.com/taraxvoid" />
-        {/* Fonts the header paints first, plus the Google faces, are fetched
-            up front instead of after the stylesheet is parsed (an @import
-            chain), so first paint already has them. */}
+        {/* The fonts the header and body paint first are fetched up front
+            instead of after the stylesheet is parsed, so first paint already
+            has them. All faces are self-hosted. */}
         <link rel="preload" href="/fonts/redaction/Redaction20-Regular.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="/fonts/redaction/Redaction35-Regular.woff2" as="font" type="font/woff2" crossorigin />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600;700&family=Courier+Prime:wght@400;700&display=fallback"
-        />
+        <link rel="preload" href="/fonts/spectral/spectral-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
         <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
         <HeadMeta />
     </head>
     <body>
+        <a href="#main" class="skip-link">Skip to content</a>
         <slot />
     </body>
 </html>
