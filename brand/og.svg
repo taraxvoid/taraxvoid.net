@@ -1,0 +1,23 @@
+<!-- Source for public/og.png (1200x630). Render with @resvg/resvg-js, loading
+     Redaction20-Regular and Redaction35-Regular as TTF (convert from the
+     woff2 in public/fonts/redaction with fonttools). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Tara \X/ Void, TXV.sh</title>
+  <rect width="1200" height="630" fill="#2b2935"/>
+  <rect x="84" y="84" width="1056" height="486" fill="#000" fill-opacity="0.25"/>
+  <rect x="72" y="72" width="1056" height="486" fill="#000" fill-opacity="0.5"/>
+  <rect x="60" y="60" width="1056" height="486" fill="#3a3747"/>
+  <defs><clipPath id="glyphs"><rect width="95" height="24"/></clipPath></defs>
+  <g transform="translate(112 120) scale(5.6)" clip-path="url(#glyphs)" fill="none" stroke="#d4c8ff" stroke-width="3">
+    <path d="M0 1.5H18M9 0V24"/>
+    <path d="M23 -1L42.5 25M42.5 -1L23 25"/>
+    <path d="M44.25 -1L53.625 24L63 -1" stroke-miterlimit="10"/>
+    <rect x="67" y="21" width="3" height="3" fill="#d4c8ff" stroke="none"/>
+    <path d="M81.5 10.5H74.5V16.5H80.5V22.5H73.5"/>
+    <path d="M86.5 0V24M86.5 10.5H93.5V24"/>
+  </g>
+  <line x1="112" y1="300" x2="1064" y2="300" stroke="#6a667c" stroke-width="3" stroke-dasharray="3 9"/>
+  <text x="112" y="392" font-family="Redaction 20" font-size="84" fill="#f7f6fa">Tara \X/ Void</text>
+  <text x="112" y="458" font-family="Redaction 35" font-size="36" fill="#c3c0d0">Platform, DevEx &amp; security engineer</text>
+  <text x="112" y="512" font-family="Redaction 35" font-size="28" fill="#d4c8ff">taraxvoid.net</text>
+</svg>
