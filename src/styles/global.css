@@ -135,6 +135,11 @@
     --color-verified: light-dark(#6d28d9, #d4c8ff);
     --color-verified-hover: light-dark(#5b21b6, #ddd6fe);
     --color-on-verified: light-dark(#ffffff, #1c1a22);
+    /* Muted fill for primary actions (Resume, Send Message): the lighter
+       brand purple, with dark text in both themes. */
+    --color-action: #c4b5fd;
+    --color-action-hover: #ddd6fe;
+    --color-on-action: #1c1a22;
     --color-flagged: light-dark(#b0345c, #f28fab);
     --color-redact: light-dark(#0f0d13, #06050a);
     --color-redact-edge: light-dark(#0f0d13, #57546a);
