@@ -199,23 +199,43 @@ const siteKey = import.meta.env.DEV
         message?.addEventListener('input', updateCount);
         form.addEventListener('reset', () => setTimeout(updateCount));
 
-        const show = (kind: 'success' | 'error', text: string) => {
-            status.textContent = text;
-            status.style.borderColor = kind === 'success' ? 'var(--color-verified)' : 'var(--color-redpen)';
-            status.style.color = kind === 'success' ? 'var(--color-verified)' : 'var(--color-redpen)';
-            status.hidden = false;
-        };
+        const show = (kind: 'success' | 'error', text: string, link?: { href: string; label: string }) => {
+            status.textContent = text
+            if (link) {
+                const a = document.createElement('a')
+                a.href = link.href
+                a.textContent = link.label
+                a.target = '_blank'
+                a.rel = 'noopener noreferrer'
+                status.appendChild(document.createTextNode(' '))
+                status.appendChild(a)
+            }
+            status.style.borderColor = kind === 'success' ? 'var(--color-verified)' : 'var(--color-redpen)'
+            status.style.color = kind === 'success' ? 'var(--color-verified)' : 'var(--color-redpen)'
+            status.hidden = false
+        }
 
-        loadTurnstile()
-            .then((turnstile) => {
+        // The verification script can be blocked (ad blockers, privacy modes,
+        // flaky networks). Say what to do, and point at GitHub since the page
+        // never shows an email address.
+        const showVerificationFailure = () =>
+            show(
+                'error',
+                'Could not load the verification widget. Allow challenges.cloudflare.com and reload, or message me on',
+                { href: 'https://github.com/taraxvoid', label: 'GitHub.' }
+            )
+
+        const mountWidget = () =>
+            loadTurnstile().then((turnstile) => {
                 widgetId = turnstile.render(container, {
                     sitekey: container.dataset.sitekey as string,
                     action: 'contact',
                     // Stay invisible unless Cloudflare needs the visitor to interact.
                     appearance: 'interaction-only'
-                });
+                })
             })
-            .catch(() => show('error', 'Could not load the verification widget. Reload the page and try again.'));
+
+        mountWidget().catch(showVerificationFailure)
 
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -235,7 +255,9 @@ const siteKey = import.meta.env.DEV
                 form.dataset.sent = '';
                 show('success', 'Message received.');
             } catch {
-                show('error', 'Something went wrong. Please try again.');
+                // Without a widget there is no token, so the send was always going to fail.
+                if (widgetId === undefined) showVerificationFailure();
+                else show('error', 'Something went wrong. Please try again.');
             } finally {
                 // Turnstile tokens are single-use; get a fresh one for any retry.
                 if (widgetId !== undefined) turnstileWindow.turnstile?.reset(widgetId);
