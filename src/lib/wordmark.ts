@@ -75,6 +75,10 @@ export function inlineWordmark(source: string): string {
         .replace(/<title[\s\S]*?<\/title>/gi, '')
         .trim()
 
+    // Split or unterminated comments (<!<!---->--) survive one
+    // strip pass; a leftover opener would comment out the page after it.
+    if (markup.includes('<!--')) refuse('an unterminated or nested comment')
+
     // Checked after stripping, so a comment can't split a tag past them.
     const open = /^<svg\b([^>]*)>/i.exec(markup)
     if (!open || !/<\/svg>$/i.test(markup)) {

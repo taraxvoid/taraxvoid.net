@@ -45,6 +45,15 @@ ${svg('', '<title>Layer 1</title><path d="M0 0"/>')}
         expect(out).toMatch(/<\/svg>$/)
     })
 
+    test('refuses a comment opener left after stripping', () => {
+        expect(() =>
+            inlineWordmark(svg('', '<!<!---->--<path d="M0 0"/>')),
+        ).toThrow(/comment/)
+        expect(() =>
+            inlineWordmark(svg('', '<path d="M0 0"/><!-- open')),
+        ).toThrow(/comment/)
+    })
+
     test('refuses an oversized file before running any pattern on it', () => {
         const huge = svg('', '<!--'.repeat(40_000))
         expect(() => inlineWordmark(huge)).toThrow(/64 KB/)

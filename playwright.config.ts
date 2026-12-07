@@ -13,7 +13,9 @@ async function getFreePort(): Promise<number> {
             const address = srv.address()
             const port =
                 typeof address === 'object' && address ? address.port : 0
-            srv.close(() => resolve(port))
+            srv.close(() => {
+                resolve(port)
+            })
         })
     })
 }

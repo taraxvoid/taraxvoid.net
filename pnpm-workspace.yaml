@@ -36,3 +36,10 @@ overrides:
   tar@<8.0.2: ^8.0.2
   vite@>=8.3.0 <=8.3.2: ^8.3.3
   zod@>=4.0.0 <4.6.6: ^4.6.6
+  # Codacy (OSV) findings below high that `aube audit` doesn't list.
+  hono@<4.13.16: ^4.13.16
+  '@hono/node-server@<2.1.6': ^2.1.6
+  fast-uri@<3.1.9: ^3.1.9
+  sanitize-html@<2.18.0: ^2.18.0
+  qs@<6.16.1: ^6.16.1
+  ip-address@<10.7.4: ^10.7.4

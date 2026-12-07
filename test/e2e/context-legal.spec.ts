@@ -5,9 +5,20 @@ import { expect, test } from '@playwright/test'
 // contexts (src/lib/e2e-contexts.ts); `labs` turns Google off. localhost is
 // a preview host, so `?context=<id>` picks one. Request fixture only.
 
+// Markup with every <script> element removed, so assertions read only what
+// renders. Repeated until stable: one pass over overlapping tags can leave a
+// new one behind.
+const withoutScripts = (html: string) => {
+    let out = html
+    for (;;) {
+        const next = out.replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
+        if (next === out) return out
+        out = next
+    }
+}
+
 const text = (html: string) =>
-    html
-        .replace(/<script[\s\S]*?<\/script>/g, '')
+    withoutScripts(html)
         .replace(/<[^>]+>/g, ' ')
         .replace(/\s+/g, ' ')
 
@@ -25,7 +36,7 @@ test.describe('a context with Google off', () => {
         expect(html).not.toMatch(/<script[^>]+src="[^"]*googletagmanager\.com/)
         // Bundled scripts name these selectors; with no banner in the
         // markup they find nothing and load nothing.
-        const markup = html.replace(/<script[\s\S]*?<\/script>/g, '')
+        const markup = withoutScripts(html)
         expect(markup).not.toContain('data-consent-banner')
         expect(markup).not.toContain('data-consent-reopen')
         expect(markup).not.toContain('googletagmanager.com')
