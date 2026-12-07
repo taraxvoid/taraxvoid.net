@@ -1,0 +1,277 @@
+---
+import {
+    type Delivery,
+    formatDuration,
+    formatPercent,
+    headlines,
+    type StatusResult,
+} from '../lib/status'
+
+interface Props {
+    status: StatusResult
+}
+
+const { status } = Astro.props
+const s = status.ok ? status.snapshot : null
+const generated = s ? new Date(s.generatedAt) : null
+const count = (n: number | null) => (n === null ? 'not reported' : String(n))
+const cfr = (d: Delivery) =>
+    `${formatPercent(d.changeFailureRate.rate)} (${d.changeFailureRate.failed}/${d.changeFailureRate.total})`
+---
+
+    {
+        !s && (
+            <p class="availability" role="status">
+                {`The status service isn't answering right now (${status.ok ? '' : status.reason}), so there are no numbers to show. Try again in a few minutes.`}
+            </p>
+        )
+    }
+
+    {
+        s && generated && (
+            <>
+                <p class="muted">
+                    Last {s.windowDays} days, updated{' '}
+                    <time datetime={s.generatedAt}>
+                        {generated.toUTCString()}
+                    </time>
+                    . Covers {s.repos.public.length} public and{' '}
+                    {s.repos.privateCount} private repositories; private ones
+                    appear only in the totals.
+                </p>
+
+                <section class="section" aria-labelledby="delivery">
+                    <h2 id="delivery">Delivery</h2>
+                    <ul class="tiles">
+                        {headlines(s).map((h) => (
+                            <li class="tile">
+                                <span class="label">{h.label}</span>
+                                <span class="value">{h.value}</span>
+                                <span class="detail">{h.detail}</span>
+                            </li>
+                        ))}
+                        <li class="tile">
+                            <span class="label">CI duration (median)</span>
+                            <span class="value">
+                                {formatDuration(s.delivery.ciDuration.median)}
+                            </span>
+                            <span class="detail">
+                                p90 {formatDuration(s.delivery.ciDuration.p90)}{' '}
+                                over {s.delivery.ciDuration.samples} runs
+                            </span>
+                        </li>
+                    </ul>
+                </section>
+
+                {s.repos.public.length > 0 && (
+                    <section class="section" aria-labelledby="by-repo">
+                        <h2 id="by-repo">Public repositories</h2>
+                        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="by-repo">
+                            <table class="data">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Repository</th>
+                                        <th scope="col">Deploys</th>
+                                        <th scope="col">Lead time (median)</th>
+                                        <th scope="col">Change failure rate</th>
+                                        <th scope="col">Time to restore</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {s.repos.public.map((r) => (
+                                        <tr>
+                                            <th scope="row">
+                                                <a href={r.url}>{r.name}</a>
+                                            </th>
+                                            <td>{r.delivery.deploys}</td>
+                                            <td>
+                                                {formatDuration(
+                                                    r.delivery.leadTime.median,
+                                                )}
+                                            </td>
+                                            <td>{cfr(r.delivery)}</td>
+                                            <td>
+                                                {formatDuration(
+                                                    r.delivery.timeToRestore
+                                                        .median,
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                )}
+
+                <section class="section" aria-labelledby="supply-chain">
+                    <h2 id="supply-chain">Supply chain</h2>
+                    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="supply-chain">
+                        <table class="data">
+                            <tbody>
+                                <tr>
+                                    <th scope="row">
+                                        GitHub Actions refs pinned to a commit
+                                        SHA
+                                    </th>
+                                    <td>
+                                        {formatPercent(
+                                            s.supplyChain.pinnedRefs.rate,
+                                        )}{' '}
+                                        ({s.supplyChain.pinnedRefs.pinned} of{' '}
+                                        {s.supplyChain.pinnedRefs.total})
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">
+                                        Renovate dependency PRs merged
+                                    </th>
+                                    <td>
+                                        {s.supplyChain.renovateMerged === 0
+                                            ? 'none in this window'
+                                            : `${s.supplyChain.renovateMerged}, open ${formatDuration(s.supplyChain.renovateTimeOpen.median)} (median)`}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Open zizmor findings</th>
+                                    <td>
+                                        {count(s.supplyChain.findings.zizmor)}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Open gitleaks findings</th>
+                                    <td>
+                                        {count(s.supplyChain.findings.gitleaks)}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="muted">
+                        zizmor and gitleaks run as blocking CI gates, so a green
+                        default branch has none open; "not reported" means the
+                        results aren't uploaded as code-scanning alerts yet.
+                    </p>
+                </section>
+
+                <section class="section" aria-labelledby="uptime">
+                    <h2 id="uptime">Uptime</h2>
+                    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="uptime">
+                        <table class="data">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Site</th>
+                                    <th scope="col">Now</th>
+                                    <th scope="col">24 hours</th>
+                                    <th scope="col">30 days</th>
+                                    <th scope="col">Response</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {s.uptime.map((t) => (
+                                    <tr>
+                                        <th scope="row">
+                                            <a href={t.url}>{t.name}</a>
+                                        </th>
+                                        <td>
+                                            {t.up === null
+                                                ? 'no data'
+                                                : t.up
+                                                  ? 'Up'
+                                                  : 'Down'}
+                                        </td>
+                                        <td>{formatPercent(t.uptime24h, 2)}</td>
+                                        <td>{formatPercent(t.uptime30d, 2)}</td>
+                                        <td>
+                                            {t.latencyMs === null
+                                                ? 'no data'
+                                                : `${t.latencyMs} ms`}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                {s.spend && (
+                    <section class="section" aria-labelledby="agent-spend">
+                        <h2 id="agent-spend">Coding-agent spend</h2>
+                        <p class="muted" style="max-width: var(--measure)">
+                            Coding agents run on per-tier API keys with daily
+                            limits, monthly guardrails and model allowlists,
+                            behind capped virtual cards locked to one vendor.
+                            Shares of each limit, not amounts.
+                            {s.spend.stale && ' This summary is more than two days old.'}
+                        </p>
+                        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="agent-spend">
+                            <table class="data">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Agent tier</th>
+                                        <th scope="col">Today, of daily limit</th>
+                                        <th scope="col">This month, of guardrail</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {s.spend.tiers.map((t) => (
+                                        <tr>
+                                            <th scope="row">{t.id}</th>
+                                            <td>{formatPercent(t.dayUsed, 0)}</td>
+                                            <td>{formatPercent(t.monthUsed, 0)}</td>
+                                        </tr>
+                                    ))}
+                                    <tr>
+                                        <th scope="row">Model allowlists match agent configs</th>
+                                        <td colspan="2">{s.spend.allowlistsInSync ? 'Yes' : 'No, drift detected'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Prepaid credit</th>
+                                        <td colspan="2">{s.spend.creditLow ? 'Low' : 'OK'}</td>
+                                    </tr>
+                                    {s.spend.cards && (
+                                        <>
+                                            <tr>
+                                                <th scope="row">Vendor cards locked to one merchant</th>
+                                                <td colspan="2">{`${s.spend.cards.merchantLocked} of ${s.spend.cards.total}`}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">Vendor cards with a spend cap</th>
+                                                <td colspan="2">{`${s.spend.cards.capped} of ${s.spend.cards.total}`}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">Card cap covers every guardrail</th>
+                                                <td colspan="2">
+                                                    {s.spend.cards.capCoversGuardrails === null
+                                                        ? 'No AI-vendor card yet'
+                                                        : s.spend.cards.capCoversGuardrails
+                                                          ? 'Yes'
+                                                          : 'No'}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">Charges stopped by a card cap (30 days)</th>
+                                                <td colspan="2">{s.spend.cards.declines30d}</td>
+                                            </tr>
+                                        </>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                )}
+
+                {s.warnings.length > 0 && (
+                    <section class="section" aria-labelledby="gaps">
+                        <h2 id="gaps">Gaps in this snapshot</h2>
+                        <ul>
+                            {s.warnings.map((w) => (
+                                <li>{w}</li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+            </>
+        )
+    }
+

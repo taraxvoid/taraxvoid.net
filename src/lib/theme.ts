@@ -68,10 +68,10 @@ export function resolveTheme(
     return preference
 }
 
-// Browser chrome colors. Keep in sync with --color-desk (the body background) in src/styles/global.css.
+// Browser chrome colors. Keep in sync with --bg in src/styles/global.css.
 export const THEME_COLORS: Record<ResolvedTheme, string> = {
-    light: '#dcdad4',
-    dark: '#2b2935',
+    light: '#ffffff',
+    dark: '#0f1115',
 }
 
 // Each <meta name="theme-color"> is tagged with the scheme it serves via a

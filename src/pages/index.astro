@@ -1,52 +1,53 @@
 ---
-import ContactForm from '../components/ContactForm.astro'
-import DossierRow from '../components/DossierRow.astro'
-import Footer from '../components/Footer.astro'
-import Masthead from '../components/Masthead.astro'
-import Pitch from '../components/Pitch.astro'
-import ProjectSections from '../components/ProjectSections.astro'
-import SectionHeading from '../components/SectionHeading.astro'
-import Layout from '../layouts/Layout.astro'
+import { getEmDashCollection, getSiteSettings } from 'emdash'
+import { Image } from 'emdash/ui'
+import Base from '../layouts/Base.astro'
+import { contextSiteName } from '../lib/discovery'
+import { resolveStarterSiteIdentity } from '../utils/site-identity'
+
+const { entries: posts, cacheHint } = await getEmDashCollection('posts', {
+    orderBy: { published_at: 'desc' },
+    limit: 10,
+})
+const { siteTitle, siteTagline } = contextSiteName(
+    resolveStarterSiteIdentity(await getSiteSettings()),
+    Astro.locals.context,
+    Astro.locals.contexts,
+)
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint)
 ---
 
-<Layout
-    title="Tara \X/ Void | Platform, DevEx & Security Engineer"
-    description="Platform, DevEx and security engineer in Omaha: CI/CD, supply-chain security and guardrails for coding agents."
->
-    <div class="min-h-screen bg-desk p-3 sm:p-14">
-        <div
-            class="sheet mx-auto max-w-[900px] px-4 py-5 sm:px-14"
-        >
-            <Masthead />
+<Base title={siteTitle} description={siteTagline}>
+	<h1>Recent Posts</h1>
 
-            <main>
-                <h1 class="sr-only">Tara \X/ Void</h1>
-                <div class="mx-auto flex max-w-[620px] flex-col gap-3.5 pb-9 pt-1 sm:pb-10 sm:pt-2">
-                    <SectionHeading rule={false}>Summary</SectionHeading>
-                    <DossierRow label="Role" emphasis>
-                        <span class="font-redaction-35 text-[15px] tracking-wide">Platform Engineer</span>
-                    </DossierRow>
-
-                    <DossierRow label="Specialty" emphasis>
-                        <span class="font-redaction-35 text-[15px] tracking-wide">Developer Experience &amp; Security</span>
-                    </DossierRow>
-
-                    <DossierRow label="Pronouns" emphasis>
-                        <p
-                            class="font-redaction-35 text-[17px] tracking-wide decoration-solid text-[var(--color-verified)]"
-                        >
-                            xe/xem or she/her
-                        </p>
-                    </DossierRow>
-
-                    <Pitch />
-                    <ContactForm />
-                </div>
-
-                <ProjectSections />
-            </main>
-
-            <Footer />
-        </div>
-    </div>
-</Layout>
+	{
+		posts.length === 0 ? (
+			<p>
+				No posts yet. <a href="/_emdash/admin/content/posts/new">Create one</a>.
+			</p>
+		) : (
+			<ul>
+				{posts.map((post) => (
+					<li>
+						<a href={`/posts/${post.id}`}>
+							{post.data.featured_image && (
+								<div {...post.edit.featured_image}><Image image={post.data.featured_image} /></div>
+							)}
+							<h2 {...post.edit.title}>{post.data.title}</h2>
+						</a>
+						{post.data.excerpt && <p {...post.edit.excerpt}>{post.data.excerpt}</p>}
+						{post.data.publishedAt && (
+							<time datetime={post.data.publishedAt.toISOString()}>
+								{post.data.publishedAt.toLocaleDateString("en-US", {
+									year: "numeric",
+									month: "long",
+									day: "numeric",
+								})}
+							</time>
+						)}
+					</li>
+				))}
+			</ul>
+		)
+	}
+</Base>

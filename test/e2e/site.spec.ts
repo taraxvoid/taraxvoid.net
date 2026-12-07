@@ -1,133 +1,163 @@
-import { expect, test } from '@playwright/test'
-import { FORBIDDEN } from '../privacy'
+import type { Page } from '@playwright/test'
+import { expect, paths, test } from './fixtures'
 
-for (const path of ['/', '/resume']) {
-    test(`${path} loads`, async ({ page }) => {
-        const response = await page.goto(path)
-        expect(response?.status()).toBe(200)
-        await expect(page).toHaveTitle(/.+/)
+for (const path of paths) {
+    test.describe(path, () => {
+        test('loads with no console errors or failed requests', async ({
+            page,
+        }) => {
+            const problems: string[] = []
+            page.on('console', (m) => {
+                if (m.type() === 'error') problems.push(`console: ${m.text()}`)
+            })
+            page.on('pageerror', (e) =>
+                problems.push(`pageerror: ${e.message}`),
+            )
+            page.on('requestfailed', (r) => problems.push(`failed: ${r.url()}`))
+            await page.route('https://www.googletagmanager.com/**', (route) =>
+                route.fulfill({ status: 200, body: '' }),
+            )
+            await page.goto(path)
+            await page.waitForLoadState('networkidle')
+            expect(problems).toEqual([])
+        })
+
+        test('has page metadata: title, description, canonical, social, JSON-LD', async ({
+            page,
+            baseURL,
+        }) => {
+            await page.goto(path)
+            await expect(page.locator('html')).toHaveAttribute(
+                'lang',
+                /^[a-z]{2}/,
+            )
+            await expect(page).toHaveTitle(/\S/)
+
+            const attr = (selector: string, name: string) =>
+                page.locator(selector).first().getAttribute(name)
+            expect(await attr('meta[name="description"]', 'content')).toMatch(
+                /\S/,
+            )
+            expect(await attr('meta[property="og:title"]', 'content')).toMatch(
+                /\S/,
+            )
+            expect(await attr('meta[name="viewport"]', 'content')).toContain(
+                'width=device-width',
+            )
+
+            if (path !== '/') {
+                expect(await attr('link[rel="canonical"]', 'href')).toBe(
+                    `${baseURL}${path}`,
+                )
+            }
+
+            const ld = await page
+                .locator('script[type="application/ld+json"]')
+                .allTextContents()
+            expect(ld.length).toBeGreaterThan(0)
+            for (const block of ld) {
+                expect(() => JSON.parse(block)).not.toThrow()
+            }
+        })
+
+        test('external links that open a new tab are rel=noopener noreferrer', async ({
+            page,
+        }) => {
+            await page.goto(path)
+            const rels = await page
+                .locator('a[target="_blank"]')
+                .evaluateAll((els) =>
+                    els.map((e) => e.getAttribute('rel') ?? ''),
+                )
+            for (const rel of rels) {
+                expect(rel).toContain('noopener')
+                expect(rel).toContain('noreferrer')
+            }
+        })
+
+        test('has one h1, a skip link that works, and a main landmark', async ({
+            page,
+        }) => {
+            await page.goto(path)
+            // The home page shows emdash content, so only legal pages are
+            // held to exactly one h1.
+            if (path !== '/') {
+                await expect(
+                    page.getByRole('heading', { level: 1 }),
+                ).toHaveCount(1)
+            }
+            await expect(page.getByRole('main')).toHaveCount(1)
+            await page.keyboard.press('Tab')
+            const skip = page.getByRole('link', { name: 'Skip to content' })
+            await expect(skip).toBeFocused()
+            await skip.press('Enter')
+            await expect(page).toHaveURL(/#main$/)
+        })
     })
 }
 
-test('homepage never renders phone number or email address or address', async ({
-    page,
-}) => {
-    await page.goto('/')
-    const text = await page.locator('body').innerText()
-    for (const pattern of Object.values(FORBIDDEN)) {
-        expect(text).not.toMatch(pattern)
+async function overflowPx(page: Page) {
+    return page.evaluate(
+        () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+    )
+}
+
+test.describe('narrow screens', () => {
+    test.use({ viewport: { width: 320, height: 640 } })
+
+    for (const path of paths) {
+        test(`${path} does not scroll sideways at 320px`, async ({ page }) => {
+            await page.goto(path)
+            expect(await overflowPx(page)).toBeLessThanOrEqual(0)
+        })
     }
 })
 
-test('homepage renders the inline contact form', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.locator('form#contact')).toBeVisible()
-})
+// The accessibility page promises these two things, so they are tested here.
+test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false })
 
-test('the contact form hides after a successful submission', async ({
-    page,
-}) => {
-    await page.route('**/api/contact', (route) =>
-        route.fulfill({ status: 200, body: '{}' }),
-    )
-    await page.goto('/')
-    await page.locator('#contact-message').fill('hello')
-    await page.locator('form#contact button[type="submit"]').click()
-    await expect(page.locator('#contact-status')).toHaveText(
-        'Message received.',
-    )
-    await expect(page.locator('#contact-message')).toBeHidden()
-    await expect(
-        page.locator('form#contact button[type="submit"]'),
-    ).toBeHidden()
-})
-
-test('the paper frame keeps the same width on every page', async ({ page }) => {
-    const widths: number[] = []
-    for (const path of ['/', '/resume']) {
-        await page.goto(path)
-        const box = await page.locator('.sheet').boundingBox()
-        widths.push(Math.round(box?.width ?? 0))
+    for (const path of paths) {
+        test(`${path} still shows its core content`, async ({ page }) => {
+            await page.goto(path)
+            await expect(page.getByRole('main')).toBeVisible()
+            if (path !== '/') {
+                await expect(
+                    page.getByRole('heading', { level: 1 }),
+                ).toBeVisible()
+                expect(
+                    (await page.getByRole('main').innerText()).length,
+                ).toBeGreaterThan(200)
+            }
+        })
     }
-    expect(new Set(widths).size).toBe(1)
 })
 
-test('the name lockup links home and the theme toggle sits in the header', async ({
-    page,
-}) => {
-    await page.goto('/resume')
-    await page.getByRole('link', { name: /home/i }).click()
-    await expect(page).toHaveURL(/\/$/)
-    await expect(page.locator('header [data-theme-toggle]')).toBeVisible()
-})
-
-test('the theme toggle is a circle as tall as Resume', async ({ page }) => {
-    await page.goto('/')
-    const toggle = await page.locator('[data-theme-toggle]').boundingBox()
-    const resume = await page
-        .locator('header')
-        .getByRole('link', { name: 'Resume' })
-        .boundingBox()
-    expect(
-        Math.abs((toggle?.height ?? 0) - (resume?.height ?? 0)),
-    ).toBeLessThan(2)
-    expect(Math.abs((toggle?.width ?? 0) - (toggle?.height ?? 0))).toBeLessThan(
-        1,
-    )
-})
-
-test('the old activities page redirects home', async ({ page }) => {
-    await page.goto('/activities')
-    await expect(page).toHaveURL(/\/$/)
-})
-
-test('the header links to GitHub from the lockup', async ({ page }) => {
-    await page.goto('/')
-    await expect(
+test.describe('motion preferences', () => {
+    const transition = (page: Page) =>
         page
-            .locator('header')
-            .getByRole('link', { name: 'taraxvoid on GitHub' }),
-    ).toHaveAttribute('href', 'https://github.com/taraxvoid')
-})
+            .locator('.theme-toggle label')
+            .first()
+            .evaluate((el) => getComputedStyle(el).transitionDuration)
 
-test('the resume page offers a pdf download', async ({ page }) => {
-    await page.goto('/resume')
-    const href = await page
-        .getByRole('link', { name: 'Download resume as PDF file (.pdf)' })
-        .getAttribute('href')
-    const response = await page.request.get(href ?? '')
-    expect(response.status()).toBe(200)
-    expect(response.headers()['content-type']).toContain('pdf')
-})
+    test.describe('reduced', () => {
+        test.use({ reducedMotion: 'reduce' })
 
-test('the resume page offers a markdown download', async ({ page }) => {
-    await page.goto('/resume')
-    const href = await page
-        .getByRole('link', { name: 'Download resume as Markdown file (.md)' })
-        .getAttribute('href')
-    const response = await page.request.get(href ?? '')
-    expect(response.status()).toBe(200)
-})
-
-// iPhone 16 (393), Pixel 9 (412), Pixel 10 (412), plus a small-phone floor
-for (const width of [360, 393, 412]) {
-    test(`header lockup stays on one row at ${width}px`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 852 })
-        await page.goto('/')
-        const parts = page.locator('a.masthead-lockup > *')
-        const boxes = await parts.evaluateAll((els) =>
-            els.map((e) => {
-                const r = e.getBoundingClientRect()
-                return { top: r.top, bottom: r.bottom, right: r.right }
-            }),
-        )
-        const firstTop = boxes[0].top
-        for (const b of boxes)
-            expect(Math.abs(b.top - firstTop)).toBeLessThan(40)
-        expect(boxes.at(-1)?.right).toBeLessThanOrEqual(width)
-        const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth > window.innerWidth,
-        )
-        expect(overflow).toBe(false)
+        test('the theme toggle does not animate', async ({ page }) => {
+            await page.goto('/')
+            expect(await transition(page)).toBe('0s')
+        })
     })
-}
+
+    test.describe('no preference', () => {
+        test.use({ reducedMotion: 'no-preference' })
+
+        // Guards the test above: it must be able to fail.
+        test('the theme toggle animates', async ({ page }) => {
+            await page.goto('/')
+            expect(await transition(page)).toBe('0.15s, 0.15s')
+        })
+    })
+})

@@ -15,8 +15,8 @@ const dataTheme = (page: Page) =>
 const storedTheme = (page: Page) =>
     page.evaluate(() => localStorage.getItem('theme'))
 
-const toggle = (page: Page) =>
-    page.getByRole('button', { name: /switch to (light|dark) theme/i })
+const radio = (page: Page, name: string) =>
+    page.getByRole('radio', { name, exact: true })
 
 test.describe('system is the default', () => {
     test.describe('browser prefers light', () => {
@@ -26,9 +26,7 @@ test.describe('system is the default', () => {
             await page.goto('/')
             expect(await dataTheme(page)).toBeNull()
             expect(await bodyLuminance(page)).toBeGreaterThan(0.8)
-            await expect(toggle(page)).toHaveAccessibleName(
-                'Switch to dark theme',
-            )
+            await expect(radio(page, 'System')).toBeChecked()
         })
     })
 
@@ -50,7 +48,7 @@ test.describe('explicit choice', () => {
         page,
     }) => {
         await page.goto('/')
-        await toggle(page).click()
+        await radio(page, 'Dark').check()
 
         expect(await dataTheme(page)).toBe('dark')
         expect(await storedTheme(page)).toBe('dark')
@@ -58,15 +56,15 @@ test.describe('explicit choice', () => {
 
         await page.reload()
         expect(await dataTheme(page)).toBe('dark')
-        await expect(toggle(page)).toHaveAccessibleName('Switch to light theme')
+        await expect(radio(page, 'Dark')).toBeChecked()
     })
 
-    test('toggling back to the browser preference clears the attribute and the stored key', async ({
+    test('choosing system again clears the attribute and the stored key', async ({
         page,
     }) => {
         await page.goto('/')
-        await toggle(page).click()
-        await toggle(page).click()
+        await radio(page, 'Dark').check()
+        await radio(page, 'System').check()
 
         expect(await dataTheme(page)).toBeNull()
         expect(await storedTheme(page)).toBeNull()
@@ -75,27 +73,28 @@ test.describe('explicit choice', () => {
 
     test('the toggle works from the keyboard', async ({ page }) => {
         await page.goto('/')
-        await toggle(page).focus()
-        await page.keyboard.press('Enter')
+        await radio(page, 'System').focus()
+        await page.keyboard.press('ArrowRight')
 
-        expect(await dataTheme(page)).toBe('dark')
+        await expect(radio(page, 'Light')).toBeChecked()
+        expect(await dataTheme(page)).toBe('light')
     })
 
     test('browser chrome color follows the explicit choice', async ({
         page,
     }) => {
         await page.goto('/')
-        await toggle(page).click()
+        await radio(page, 'Dark').check()
         const colors = await page
             .locator('meta[name="theme-color"]')
             .evaluateAll((els) => els.map((e) => e.getAttribute('content')))
-        expect(colors).toEqual(['#2b2935', '#2b2935'])
+        expect(colors).toEqual(['#0f1115', '#0f1115'])
 
-        await toggle(page).click()
+        await radio(page, 'System').check()
         const restored = await page
             .locator('meta[name="theme-color"]')
             .evaluateAll((els) => els.map((e) => e.getAttribute('content')))
-        expect(restored).toEqual(['#dcdad4', '#2b2935'])
+        expect(restored).toEqual(['#ffffff', '#0f1115'])
     })
 })
 
@@ -117,18 +116,9 @@ test.describe('without JavaScript', () => {
         page,
     }) => {
         await page.goto('/')
-        await expect(page.locator('[data-theme-toggle]')).toBeHidden()
+        await expect(
+            page.getByRole('group', { name: 'Color theme' }),
+        ).toBeHidden()
         expect(await bodyLuminance(page)).toBeLessThan(0.2)
     })
-})
-
-test('an explicit choice survives navigating to another page', async ({
-    page,
-}) => {
-    await page.goto('/')
-    await toggle(page).click()
-    await page.locator('header').getByRole('link', { name: 'Resume' }).click()
-    await expect(page).toHaveURL(/\/resume\/?$/)
-    expect(await dataTheme(page)).toBe('dark')
-    await expect(toggle(page)).toHaveAccessibleName('Switch to light theme')
 })

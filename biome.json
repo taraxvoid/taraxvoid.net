@@ -1,20 +1,15 @@
 {
-    "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+    "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
     "extends": ["@taraxvoid/voidflow/biome"],
     "files": {
-        "includes": ["**", "!**/bun.lock"]
-    },
-    "linter": {
+        "ignoreUnknown": true,
         "includes": [
             "**",
-            "!**/dist/**",
-            "!**/.astro/**",
-            "!**/public/fonts/**"
+            "!**/pnpm-lock.yaml",
+            "!.astro",
+            "!.agents",
+            "!emdash-env.d.ts",
+            "!worker-configuration.d.ts"
         ]
-    },
-    "css": {
-        "parser": {
-            "tailwindDirectives": true
-        }
     }
 }
