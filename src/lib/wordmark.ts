@@ -67,16 +67,22 @@ export function inlineWordmark(source: string): string {
             'header.wordmark is over 64 KB: optimize it (svgo) first',
         )
     }
-    const markup = source
+    // Comments are stripped until none is left: one pass over a split
+    // comment (<!<!---->--) would leave a new opener behind.
+    let stripped = source
+    for (;;) {
+        const next = stripped.replace(/<!--[\s\S]*?-->/g, '')
+        if (next === stripped) break
+        stripped = next
+    }
+    const markup = stripped
         .replace(/<\?xml[\s\S]*?\?>/g, '')
         .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
-        .replace(/<!--[\s\S]*?-->/g, '')
         // Editors write layer names here; they would show as a tooltip.
         .replace(/<title[\s\S]*?<\/title>/gi, '')
         .trim()
 
-    // Split or unterminated comments (<!<!---->--) survive one
-    // strip pass; a leftover opener would comment out the page after it.
+    // An unterminated comment would comment out the page after it.
     if (markup.includes('<!--')) refuse('an unterminated or nested comment')
 
     // Checked after stripping, so a comment can't split a tag past them.

@@ -11,7 +11,7 @@ import { expect, test } from '@playwright/test'
 const withoutScripts = (html: string) => {
     let out = html
     for (;;) {
-        const next = out.replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
+        const next = out.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, '')
         if (next === out) return out
         out = next
     }
