@@ -23,7 +23,7 @@ aube run test:push          # lint + check + unit + e2e (pre-push hook)
 
 In the Claude sandbox, e2e builds and runs need loopback in the Bash call's `allowed_domains` (`localhost`, `127.0.0.1`, `[::1]`).
 
-Hooks (lefthook, shared from voidflow's `lefthook/site.yml`; install the binary with `mise install`): pre-commit formats and re-stages, then runs jactionlint, `check`, `test:unit`, and (when `package.json`, the lockfile or `scripts/check-licenses.ts` changes) licenses and `pnpm audit`. Pre-push runs `test:push`. Never bypass with `--no-verify`; fix the cause.
+Hooks (lefthook, shared from voidflow's `lefthook/base.yml`; install the binary with `mise install`): pre-commit formats and re-stages, then runs jactionlint, `check`, `test:unit`, and (when `package.json`, the lockfile or `scripts/check-licenses.ts` changes) licenses and `aube audit`. Pre-push runs `test:push`. Never bypass with `--no-verify`; fix the cause.
 
 ## This site
 
