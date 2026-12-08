@@ -1,5 +1,7 @@
 ---
-import { THEME_COLORS, THEME_STORAGE_KEY } from '../lib/theme'
+import { THEME_COLORS, themeInitScript } from '../lib/theme'
+
+const themeInit = themeInitScript()
 ---
 
 <meta name="color-scheme" content="light dark" />
@@ -18,21 +20,7 @@ import { THEME_COLORS, THEME_STORAGE_KEY } from '../lib/theme'
 {/*
   Blocking on purpose: applies a stored light/dark choice before first paint
   so there is no flash. Mirrors readStoredPreference/applyPreference in
-  src/lib/theme.ts, which the toggle uses after load.
+  src/lib/theme.ts, which the toggle uses after load. Its hash
+  is in the CSP (src/lib/csp.ts).
 */}
-<script
-    is:inline
-    define:vars={{ key: THEME_STORAGE_KEY, colors: THEME_COLORS }}
->
-    try {
-        var t = localStorage.getItem(key);
-        if (t === "light" || t === "dark") {
-            document.documentElement.setAttribute("data-theme", t);
-            document
-                .querySelectorAll('meta[name="theme-color"]')
-                .forEach(function (m) {
-                    m.setAttribute("content", colors[t]);
-                });
-        }
-    } catch (e) {}
-</script>
+<script is:inline set:html={themeInit} />

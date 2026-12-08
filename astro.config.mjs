@@ -5,6 +5,7 @@ import { cloudflareEmail } from '@emdash-cms/cloudflare/plugins'
 import { defineConfig } from 'astro/config'
 import emdash from 'emdash/astro'
 import pkg from './package.json' with { type: 'json' }
+import { cspConfig } from './src/lib/csp.ts'
 import { newsletterSignup } from './src/plugins/newsletter-signup/descriptor.ts'
 import { siteConfig } from './src/site.config.ts'
 
@@ -15,6 +16,10 @@ export default defineConfig({
     // line breaks next to an element or {expression}. Biome rewraps lines, so
     // words ran together. HTML rules keep it.
     compressHTML: true,
+    // Public pages only: Emdash sets its own policy on /_emdash (#36).
+    security: { csp: cspConfig },
+    // No markdown here, and Shiki's inline styles don't suit the policy.
+    markdown: { syntaxHighlight: false },
     // URLs the old taraxvoid.net site published (#32), so old links and
     // search-console sitemap registrations keep landing somewhere.
     redirects: {

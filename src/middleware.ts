@@ -2,6 +2,7 @@
 // Astro.locals.context. Layouts, routes and endpoints read it from there.
 import { defineMiddleware } from 'astro:middleware'
 import { PREVIEW_COOKIE, previewCookie, resolveContext } from './lib/context'
+import { editorCsp } from './lib/csp'
 import { hostRedirect } from './lib/host-redirect'
 import { securityHeaders } from './lib/security-headers'
 import { SITE_CONTEXTS as CONTEXTS } from './lib/site-contexts'
@@ -42,6 +43,9 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     for (const [name, value] of Object.entries(securityHeaders(https))) {
         if (!out.headers.has(name)) out.headers.set(name, value)
     }
+    const policy = out.headers.get('Content-Security-Policy')
+    if (ctx.locals.user && policy && !ctx.url.pathname.startsWith('/_emdash'))
+        out.headers.set('Content-Security-Policy', editorCsp(policy))
     // Every response of a context that keeps out of search, not only HTML.
     if (!resolution.context.indexable)
         out.headers.set('X-Robots-Tag', 'noindex')

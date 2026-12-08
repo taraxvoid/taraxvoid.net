@@ -7,10 +7,13 @@ import Footer from '../components/Footer.astro'
 import HeadMeta from '../components/HeadMeta.astro'
 import PostHog from '../components/PostHog.astro'
 import SiteHeader from '../components/SiteHeader.astro'
+import { contextAnalytics, posthogHost } from '../lib/analytics'
 import { withBlogLink } from '../lib/blog'
 import { hasEntries } from '../lib/blog-data'
 import { contextOrigin } from '../lib/context'
+import { analyticsCsp } from '../lib/csp'
 import { contextIdentity, contextSiteName } from '../lib/discovery'
+import { posthogSnippetHash } from '../lib/posthog-snippet'
 import { businessSchema, toJsonLdScript } from '../lib/structured-data'
 import { siteConfig } from '../site.config'
 import '../styles/global.css'
@@ -42,6 +45,20 @@ const {
 // names the page, the JSON-LD and og:site_name; one context changes nothing.
 const { context, contexts, production } = Astro.locals
 const multiContext = contexts.length > 1
+// The CSP allows the analytics that can run here, and no others.
+const analytics = contextAnalytics(context)
+const csp = analyticsCsp(analytics, posthogHost)
+if (analytics.posthog && posthogSnippetHash) {
+    Astro.csp?.insertScriptHash(posthogSnippetHash)
+}
+for (const source of csp.scripts) Astro.csp?.insertScriptResource(source)
+for (const directive of csp.directives) {
+    Astro.csp?.insertDirective(
+        directive as Parameters<
+            NonNullable<typeof Astro.csp>['insertDirective']
+        >[0],
+    )
+}
 const structuredData = [
     businessSchema(contextIdentity(siteConfig, context, contexts)),
     ...jsonLd.filter(Boolean),

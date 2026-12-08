@@ -75,10 +75,20 @@ test('editor sign-in sets exactly what the privacy page lists; visitors get noth
         dashboard,
     )
 
-    // Let the admin and the editing toolbar write whatever they will.
+    // Let the admin and the editing toolbar write whatever they will, with
+    // neither the admin's CSP nor the public one (#36) in their way.
+    await page.waitForLoadState('networkidle')
+    const violations: string[] = []
+    page.on('console', (message) => {
+        if (message.text().includes('Content Security Policy'))
+            violations.push(message.text())
+    })
+    await page.goto('/_emdash/admin/content/posts')
     await page.waitForLoadState('networkidle')
     await page.goto('/')
     await page.waitForLoadState('networkidle')
+
+    expect(violations).toEqual([])
 
     const signedIn = (await context.cookies()).map((c) => c.name)
     const cookies = [...new Set([...fromSetup, ...signedIn])].sort()

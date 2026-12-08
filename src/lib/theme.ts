@@ -5,9 +5,9 @@
  * follows `prefers-color-scheme` on its own (and keeps doing so with JS off).
  * An explicit choice sets `data-theme` on <html> and is kept in localStorage.
  *
- * The blocking script in HeadMeta.astro repeats the read/apply steps inline
- * so the theme is set before first paint. Keep the two in sync; e2e tests
- * cover the inline copy.
+ * `themeInitScript` repeats the read/apply steps as the blocking script
+ * HeadMeta.astro inlines, so the theme is set before first paint. Keep the
+ * two in sync.
  */
 
 export type ThemePreference = 'system' | 'light' | 'dark'
@@ -81,4 +81,9 @@ export function themeColorFor(
     metaScheme: ResolvedTheme,
 ): string {
     return THEME_COLORS[preference === 'system' ? metaScheme : preference]
+}
+
+/** The blocking script for <head>, as text so the page's CSP can hash it. */
+export function themeInitScript(): string {
+    return `try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t==="light"||t==="dark"){document.documentElement.setAttribute("${THEME_ATTRIBUTE}",t);document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",${JSON.stringify(THEME_COLORS)}[t])})}}catch(e){}`
 }

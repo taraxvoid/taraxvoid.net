@@ -7,6 +7,7 @@ import {
     THEME_COLORS,
     THEME_STORAGE_KEY,
     themeColorFor,
+    themeInitScript,
     writeStoredPreference,
 } from '../../src/lib/theme'
 
@@ -132,5 +133,37 @@ describe('themeColorFor', () => {
     it('uses the explicit choice regardless of the meta tag scheme', () => {
         expect(themeColorFor('dark', 'light')).toBe(THEME_COLORS.dark)
         expect(themeColorFor('light', 'dark')).toBe(THEME_COLORS.light)
+    })
+})
+
+describe('themeInitScript', () => {
+    function run(stored: string | null) {
+        const attrs = new Map<string, string>()
+        const meta: string[] = []
+        const document = {
+            documentElement: {
+                setAttribute: (k: string, v: string) => attrs.set(k, v),
+            },
+            querySelectorAll: () => [
+                { setAttribute: (_: string, v: string) => meta.push(v) },
+            ],
+        }
+        const localStorage = { getItem: () => stored }
+        new Function('document', 'localStorage', themeInitScript())(
+            document,
+            localStorage,
+        )
+        return { theme: attrs.get('data-theme'), meta }
+    }
+
+    it.each(['light', 'dark'] as const)('applies a stored %s', (pref) => {
+        expect(run(pref)).toEqual({
+            theme: pref,
+            meta: [THEME_COLORS[pref]],
+        })
+    })
+
+    it('leaves the page alone without a choice', () => {
+        expect(run(null)).toEqual({ theme: undefined, meta: [] })
     })
 })
