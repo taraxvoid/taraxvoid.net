@@ -76,7 +76,7 @@ test('editor sign-in sets exactly what the privacy page lists; visitors get noth
 
     // Everything observed is documented on the privacy page.
     await page.goto('/privacy')
-    const privacy = await page.locator('main').innerText()
+    const privacy = await page.locator('main').textContent()
     for (const name of [...cookies, ...keys]) expect(privacy).toContain(name)
     // Session cookies, HttpOnly, as the page says.
     for (const c of await context.cookies()) {

@@ -45,7 +45,7 @@ test.describe('without JavaScript', () => {
     for (const path of paths.filter((p) => p !== '/')) {
         test(`${path} has readable text for agents`, async ({ page }) => {
             await page.goto(path)
-            const text = await page.locator('body').innerText()
+            const text = await page.locator('body').textContent()
             expect(text.trim().length).toBeGreaterThan(MIN_TEXT_WITHOUT_JS)
         })
     }

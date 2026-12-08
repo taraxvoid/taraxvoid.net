@@ -89,7 +89,7 @@ test('privacy copy mentions the newsletter exactly when it is on', async ({
     page,
 }) => {
     await page.goto('/privacy')
-    const text = await page.locator('main').innerText()
+    const text = await page.locator('main').textContent()
     const provider = providers[siteConfig.newsletter.provider].name
     if (siteConfig.newsletter.enabled) {
         expect(text).toContain('Newsletter')
@@ -104,7 +104,7 @@ test('privacy copy mentions the contact form exactly when it is on', async ({
     page,
 }) => {
     await page.goto('/privacy')
-    const text = await page.locator('main').innerText()
+    const text = await page.locator('main').textContent()
     if (siteConfig.contact.enabled) {
         expect(text).toContain('Turnstile')
         expect(text).toContain('Contact form')
@@ -121,7 +121,7 @@ test('privacy copy says Turnstile runs wherever a signup form appears', async ({
 }) => {
     test.skip(!siteConfig.newsletter.enabled, 'newsletter disabled')
     await page.goto('/privacy')
-    const text = await page.locator('main').innerText()
+    const text = await page.locator('main').textContent()
     expect(text).toContain(
         'Pages with a newsletter signup form load Cloudflare Turnstile',
     )
@@ -132,14 +132,14 @@ test('privacy copy names Cloudflare as the only mail service', async ({
     page,
 }) => {
     await page.goto('/privacy')
-    const text = await page.locator('main').innerText()
+    const text = await page.locator('main').textContent()
     expect(text).toContain('Cloudflare Email Sending')
     expect(text).not.toContain('Resend')
 })
 
 test('the accessibility page claims no conformance level', async ({ page }) => {
     await page.goto('/accessibility')
-    const text = await page.locator('main').innerText()
+    const text = await page.locator('main').textContent()
     expect(text).toMatch(/WCAG 2\.2/)
     expect(text).not.toMatch(/conforms? (to|with)|Level A{1,3}\b|compliant/i)
 })
@@ -148,7 +148,7 @@ test('the privacy page describes the storage the site really uses', async ({
     page,
 }) => {
     await page.goto('/privacy')
-    const text = await page.locator('main').innerText()
+    const text = await page.locator('main').textContent()
     // Always: the theme key and the editor cookies and keys (checked against a
     // real sign-in by editor-storage.spec.ts).
     for (const item of [

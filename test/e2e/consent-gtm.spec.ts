@@ -63,7 +63,7 @@ test('decline sends nothing', async ({ page }) => {
 
 test('the privacy page says Tag Manager is used', async ({ page }) => {
     await page.goto('/privacy')
-    const text = await page.locator('main').innerText()
+    const text = await page.locator('main').textContent()
     expect(text).toContain('through Google Tag Manager')
     expect(text).toContain('further cookies')
 })

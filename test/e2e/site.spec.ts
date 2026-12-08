@@ -128,7 +128,7 @@ test.describe('without JavaScript', () => {
                     page.getByRole('heading', { level: 1 }),
                 ).toBeVisible()
                 expect(
-                    (await page.getByRole('main').innerText()).length,
+                    (await page.getByRole('main').textContent()).length,
                 ).toBeGreaterThan(200)
             }
         })
