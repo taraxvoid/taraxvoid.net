@@ -18,7 +18,7 @@ interface Block {
     markDefs?: { _key: string; _type: string; href?: string }[]
     code?: string
     alt?: string
-    asset?: { url?: string }
+    asset?: { url?: string; src?: string; meta?: { storageKey?: string } }
 }
 
 const ESCAPES: Record<string, string> = {
@@ -30,9 +30,22 @@ const ESCAPES: Record<string, string> = {
 
 export const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ESCAPES[c])
 
-// http(s), mail, and paths or fragments on this site; nothing else.
-const safeUrl = (url: string | undefined) =>
-    url && /^(https?:|mailto:|\/|#)/i.test(url) ? url : undefined
+// http(s), mail, and paths or fragments on this site; nothing else. A feed is
+// read away from the site, so paths get its origin.
+const safeUrl = (url: string | undefined, origin: string) => {
+    if (!url || !/^(https?:|mailto:|\/|#)/i.test(url)) return undefined
+    return origin && url.startsWith('/') ? new URL(url, origin).href : url
+}
+
+// Where Emdash's own Image component finds a file.
+const imageUrl = ({ asset }: Block) => {
+    const key = asset?.meta?.storageKey
+    return (
+        asset?.url ||
+        asset?.src ||
+        (key ? `/_emdash/api/media/file/${encodeURIComponent(key)}` : undefined)
+    )
+}
 
 // Own keys only: a style or mark named "constructor" is not a tag.
 const lookup = (table: Record<string, string>, key: string) =>
@@ -57,7 +70,7 @@ const STYLES: Record<string, string> = {
     blockquote: 'blockquote',
 }
 
-function inline(block: Block): string {
+function inline(block: Block, origin: string): string {
     return (block.children ?? [])
         .map((span) => {
             let out = escapeHtml(span.text ?? '').replaceAll('\n', '<br>')
@@ -65,7 +78,7 @@ function inline(block: Block): string {
                 const tag = lookup(DECORATORS, mark)
                 if (tag) out = `<${tag}>${out}</${tag}>`
                 const def = block.markDefs?.find((d) => d._key === mark)
-                const href = safeUrl(def?.href)
+                const href = safeUrl(def?.href, origin)
                 if (href) out = `<a href="${escapeHtml(href)}">${out}</a>`
             }
             return out
@@ -73,7 +86,10 @@ function inline(block: Block): string {
         .join('')
 }
 
-export function portableTextToHtml(blocks: readonly unknown[]): string {
+export function portableTextToHtml(
+    blocks: readonly unknown[],
+    origin = '',
+): string {
     const parts: string[] = []
     // Open lists, outermost first; each has one <li> open.
     const lists: string[] = []
@@ -100,19 +116,19 @@ export function portableTextToHtml(blocks: readonly unknown[]): string {
                 lists.push(tag)
                 list += `<${tag}><li>`
             }
-            list += inline(block)
+            list += inline(block, origin)
             continue
         }
         flush()
         if (block._type === 'block') {
             const tag = lookup(STYLES, block.style ?? '') ?? 'p'
-            parts.push(`<${tag}>${inline(block)}</${tag}>`)
+            parts.push(`<${tag}>${inline(block, origin)}</${tag}>`)
         } else if (block._type === 'code') {
             parts.push(
                 `<pre><code>${escapeHtml(block.code ?? '')}</code></pre>`,
             )
         } else if (block._type === 'image') {
-            const src = safeUrl(block.asset?.url)
+            const src = safeUrl(imageUrl(block), origin)
             if (src) {
                 const alt = escapeHtml(block.alt ?? '')
                 parts.push(`<img src="${escapeHtml(src)}" alt="${alt}">`)

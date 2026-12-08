@@ -61,7 +61,7 @@ export function rssXml({ title, description, origin, entries }: RssOptions) {
             entry.published &&
                 `      <pubDate>${entry.published.toUTCString()}</pubDate>`,
             `      <description>${escapeHtml(entry.summary)}</description>`,
-            `      <content:encoded>${cdata(run + portableTextToHtml(entry.content))}</content:encoded>`,
+            `      <content:encoded>${cdata(run + portableTextToHtml(entry.content, origin))}</content:encoded>`,
             '    </item>',
         ]
             .filter(Boolean)

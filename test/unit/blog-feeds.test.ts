@@ -89,6 +89,20 @@ describe('portableTextToHtml', () => {
         ).toBe('<p>x</p>')
     })
 
+    test('makes paths absolute for a feed reader', () => {
+        const blocks = [
+            {
+                _type: 'block',
+                markDefs: [{ _key: 'l', _type: 'link', href: '/resume' }],
+                children: [{ _type: 'span', text: 'cv', marks: ['l'] }],
+            },
+            { _type: 'image', asset: { meta: { storageKey: 'a.png' } } },
+        ]
+        expect(portableTextToHtml(blocks, 'https://example.com')).toBe(
+            '<p><a href="https://example.com/resume">cv</a></p>\n<img src="https://example.com/_emdash/api/media/file/a.png" alt="">',
+        )
+    })
+
     test('drops script URLs', () => {
         const html = portableTextToHtml([
             {

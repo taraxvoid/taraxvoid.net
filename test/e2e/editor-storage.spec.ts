@@ -106,14 +106,76 @@ test('editor sign-in sets exactly what the privacy page lists; visitors get noth
         expect(c.httpOnly).toBe(true)
     }
 
+    // Publish an entry, the one way to see the blog with real content.
+    const api = async (path: string, data: object) => {
+        const response = await page.request.post(
+            `/_emdash/api/content/posts${path}`,
+            { data, headers: { 'X-EmDash-Request': '1' } },
+        )
+        expect(response.ok(), await response.text()).toBe(true)
+        return (await response.json()).data
+    }
+    const { item } = await api('', {
+        slug: 'first-entry',
+        data: {
+            title: 'First entry',
+            kind: 'snippet',
+            summary: 'Lists the largest files.',
+            run: 'du -ah . | sort -rh | head',
+            run_lang: 'sh',
+            content: [
+                {
+                    _type: 'block',
+                    _key: 'a',
+                    style: 'normal',
+                    markDefs: [{ _type: 'link', _key: 'l', href: '/resume' }],
+                    children: [
+                        {
+                            _type: 'span',
+                            _key: 's',
+                            text: 'Body',
+                            marks: ['l'],
+                        },
+                    ],
+                },
+            ],
+        },
+    })
+    await api(`/${item.id}/publish`, {})
+
     // A visitor to the now set-up site gets no cookies and no storage. The
     // same context, emptied: the sandboxed browser can't open a second one.
     await context.clearCookies()
     await page.evaluate(() => localStorage.clear())
-    for (const path of ['/', '/blog', '/privacy']) {
+    violations.length = 0
+    for (const path of ['/', '/blog', '/blog/first-entry', '/privacy']) {
         await page.goto(path)
         await page.waitForLoadState('networkidle')
         expect(await context.cookies()).toEqual([])
         expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
     }
+    // The visitor's CSP (#36) holds on pages with content in them.
+    expect(violations).toEqual([])
+
+    await page.goto('/')
+    await expect(page.getByRole('navigation', { name: 'Main' })).toContainText(
+        'Blog',
+    )
+    await page.goto('/posts/first-entry')
+    await expect(page).toHaveURL(/\/blog\/first-entry$/)
+    await expect(page.getByRole('main')).toContainText('du -ah')
+
+    const text = async (path: string) => {
+        const response = await page.request.get(path)
+        expect(response.status(), path).toBe(200)
+        return response.text()
+    }
+    expect(await text('/blog/first-entry.md')).toContain(
+        '```sh\ndu -ah . | sort -rh | head\n```',
+    )
+    expect(await text('/blog/rss.xml')).toMatch(
+        /<a href="https?:\/\/[^"]+\/resume">Body<\/a>/,
+    )
+    expect(await text('/llms.txt')).toContain('/blog/first-entry.md')
+    expect(await text('/sitemap-posts.xml')).toContain('/blog/first-entry')
 })
