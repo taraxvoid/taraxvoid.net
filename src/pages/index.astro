@@ -1,53 +1,67 @@
 ---
-import { getEmDashCollection, getSiteSettings } from 'emdash'
-import { Image } from 'emdash/ui'
+import { getEmDashCollection } from 'emdash'
+import DossierRow from '../components/dossier/DossierRow.astro'
+import Pitch from '../components/dossier/Pitch.astro'
+import ProjectSections from '../components/dossier/ProjectSections.astro'
+import SectionHeading from '../components/dossier/SectionHeading.astro'
 import Base from '../layouts/Base.astro'
-import { contextSiteName } from '../lib/discovery'
-import { resolveStarterSiteIdentity } from '../utils/site-identity'
+import { siteConfig } from '../site.config'
 
-const { entries: posts, cacheHint } = await getEmDashCollection('posts', {
+// The dossier home (#32, slice 2). Latest entries show only once one is
+// published; until then the home page says nothing about a blog.
+const { entries: latest, cacheHint } = await getEmDashCollection('posts', {
     orderBy: { published_at: 'desc' },
-    limit: 10,
+    limit: 3,
 })
-const { siteTitle, siteTagline } = contextSiteName(
-    resolveStarterSiteIdentity(await getSiteSettings()),
-    Astro.locals.context,
-    Astro.locals.contexts,
-)
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint)
 ---
 
-<Base title={siteTitle} description={siteTagline}>
-	<h1>Recent Posts</h1>
+<Base
+    title={`${siteConfig.name} | Platform, DevEx & Security Engineer`}
+    description="Platform, DevEx and security engineer in Omaha: CI/CD, supply-chain security and guardrails for coding agents."
+>
+    <h1 class="visually-hidden">{siteConfig.name}</h1>
+    <div class="home-summary">
+        <SectionHeading rule={false}>Summary</SectionHeading>
+        <DossierRow label="Role" emphasis>
+            <span class="redaction-35">Platform Engineer</span>
+        </DossierRow>
+        <DossierRow label="Specialty" emphasis>
+            <span class="redaction-35">Developer Experience &amp; Security</span>
+        </DossierRow>
+        <DossierRow label="Pronouns" emphasis>
+            <span class="redaction-35 home-pronouns">xe/xem or she/her</span>
+        </DossierRow>
+        <Pitch />
+        <p class="home-contact">
+            <a href="/contact">Get in touch</a> or read the <a href="/resume">resume</a>.
+        </p>
+    </div>
 
-	{
-		posts.length === 0 ? (
-			<p>
-				No posts yet. <a href="/_emdash/admin/content/posts/new">Create one</a>.
-			</p>
-		) : (
-			<ul>
-				{posts.map((post) => (
-					<li>
-						<a href={`/posts/${post.id}`}>
-							{post.data.featured_image && (
-								<div {...post.edit.featured_image}><Image image={post.data.featured_image} /></div>
-							)}
-							<h2 {...post.edit.title}>{post.data.title}</h2>
-						</a>
-						{post.data.excerpt && <p {...post.edit.excerpt}>{post.data.excerpt}</p>}
-						{post.data.publishedAt && (
-							<time datetime={post.data.publishedAt.toISOString()}>
-								{post.data.publishedAt.toLocaleDateString("en-US", {
-									year: "numeric",
-									month: "long",
-									day: "numeric",
-								})}
-							</time>
-						)}
-					</li>
-				))}
-			</ul>
-		)
-	}
+    <ProjectSections />
+
+    {
+        latest.length > 0 && (
+            <section aria-labelledby="latest">
+                <SectionHeading id="latest">Latest</SectionHeading>
+                <ul class="home-latest">
+                    {latest.map((post) => (
+                        <li>
+                            <a href={`/posts/${post.id}`}>{post.data.title}</a>
+                            {post.data.publishedAt && (
+                                <time
+                                    class="mono"
+                                    datetime={post.data.publishedAt.toISOString()}
+                                >
+                                    {post.data.publishedAt
+                                        .toISOString()
+                                        .slice(0, 10)}
+                                </time>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        )
+    }
 </Base>

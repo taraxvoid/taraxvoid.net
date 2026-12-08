@@ -1,0 +1,18 @@
+---
+import { projects } from '../../data/projects'
+import SectionHeading from './SectionHeading.astro'
+import WorkEntry from './WorkEntry.astro'
+
+// voidflow leads: it is first in src/data/projects.ts.
+const openSource = projects.filter((p) => p.group === 'open-source')
+const professional = projects.filter((p) => p.group === 'professional')
+---
+
+<section aria-labelledby="open-source">
+    <SectionHeading id="open-source">Open Source</SectionHeading>
+    {openSource.map((project) => <WorkEntry project={project} />)}
+</section>
+<section aria-labelledby="professional">
+    <SectionHeading id="professional">Professional Work</SectionHeading>
+    {professional.map((project) => <WorkEntry project={project} />)}
+</section>

@@ -7,8 +7,8 @@
         "author": "EmDash"
     },
     "settings": {
-        "title": "My Site",
-        "tagline": "Built with EmDash"
+        "title": "Tara \\X/ Void",
+        "tagline": "Platform, DevEx and security engineer: CI/CD, supply-chain security and guardrails for coding agents."
     },
     "collections": [
         {
@@ -116,18 +116,13 @@
             "items": [
                 {
                     "type": "custom",
-                    "label": "Home",
-                    "url": "/"
+                    "label": "Resume",
+                    "url": "/resume"
                 },
                 {
                     "type": "custom",
-                    "label": "Posts",
-                    "url": "/posts"
-                },
-                {
-                    "type": "custom",
-                    "label": "About",
-                    "url": "/about"
+                    "label": "Contact",
+                    "url": "/contact"
                 }
             ]
         }

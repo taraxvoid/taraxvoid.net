@@ -71,6 +71,16 @@ export const siteConfig = {
          * by the site title for screen readers.
          */
         wordmark: '',
+        /**
+         * Header links. When set, they replace the Emdash 'primary' menu,
+         * so the header does not depend on what the database holds. The
+         * current page's link gets aria-current="page". Blog joins once the
+         * first entry is published (#32, slice 4).
+         */
+        nav: [
+            { url: '/resume', label: 'Resume' },
+            { url: '/contact', label: 'Contact' },
+        ] as { url: string; label: string }[],
     },
     crawlers: {
         /** Let AI companies train on the site. Off unless you choose otherwise. */

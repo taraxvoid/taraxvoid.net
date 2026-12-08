@@ -14,6 +14,8 @@ const links = [
     ...(siteConfig.legal.doNotSellPage
         ? [{ href: '/do-not-sell', label: 'Do not sell or share' }]
         : []),
+    // Site-specific: voidlight status report (src/pages/status.astro).
+    { href: '/status', label: 'Status' },
 ]
 ---
 

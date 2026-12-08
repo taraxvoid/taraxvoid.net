@@ -1,70 +1,72 @@
 ---
+import DossierRow from '../components/dossier/DossierRow.astro'
 import { resume } from '../data/resume'
-// Plain voidsite styling for now; the dossier look lands with the design
-// port (#32, slice 2).
 import Base from '../layouts/Base.astro'
-import { siteConfig } from '../site.config'
 
 const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
+const { highlights = [] } = resume
+// Suggested save-as name, so a downloaded copy is identifiable on disk.
+const stamp = new Date().toISOString().slice(0, 10)
+const downloadName = (ext: string) => `resume_Tara-X-Void-${stamp}.${ext}`
 ---
 
 <Base
     title="Resume"
-    description={`Resume of ${siteConfig.name}: platform engineering, developer experience and security.`}
+    description={resume.summary}
     canonical={canonical}
 >
     <article class="resume">
-        <header>
-            <h1>{siteConfig.name}</h1>
-            <p class="muted">{resume.location}</p>
-            <p class="actions">
-                <a class="button" href="/resume.pdf" download>Download PDF</a>
-                <a href="/resume.md">Markdown</a>
-                <a href="/contact">Contact</a>
+        <h1>Resume</h1>
+        <div class="resume-meta">
+            <DossierRow label="Based">{resume.location}</DossierRow>
+            <p class="resume-downloads">
+                <a href="/resume.pdf" download={downloadName('pdf')}>Download resume as PDF file (.pdf)</a>
+                <a href="/resume.md" download={downloadName('md')}>Download resume as Markdown file (.md)</a>
             </p>
-        </header>
+        </div>
 
-        <section class="section" aria-labelledby="summary">
-            <h2 id="summary">Summary</h2>
-            <p>{resume.summary}</p>
+        <p class="resume-summary">{resume.summary}</p>
+
+        {
+            highlights.length > 0 && (
+                <section aria-labelledby="highlights">
+                    <h2 id="highlights">Highlights</h2>
+                    <ul>{highlights.map((h) => <li>{h}</li>)}</ul>
+                </section>
+            )
+        }
+
+        <section aria-labelledby="skills">
+            <h2 id="skills">Core skills</h2>
+            <ul>{resume.coreSkills.map((s) => <li>{s}</li>)}</ul>
         </section>
 
-        <section class="section" aria-labelledby="experience">
+        <section aria-labelledby="experience">
             <h2 id="experience">Experience</h2>
             {
                 resume.experience.map((job) => (
-                    <section class="job">
-                        <h3>{job.org}</h3>
-                        <p class="meta">
-                            {job.role}
-                            <br />
-                            {job.dates}, {job.location}
+                    <div class="resume-job">
+                        <div class="resume-job-head">
+                            <h3>{job.org}</h3>
+                            <span class="mono">{job.dates}</span>
+                        </div>
+                        <p class="resume-job-role">
+                            {job.role}, {job.location}
                         </p>
-                        <ul>
-                            {job.highlights.map((h) => (
-                                <li>{h}</li>
-                            ))}
-                        </ul>
-                    </section>
+                        <ul>{job.highlights.map((h) => <li>{h}</li>)}</ul>
+                    </div>
                 ))
             }
         </section>
 
-        <section class="section" aria-labelledby="skills">
-            <h2 id="skills">Skills</h2>
-            <ul>{resume.coreSkills.map((s) => <li>{s}</li>)}</ul>
-        </section>
-
-        <section class="section" aria-labelledby="open-source">
+        <section aria-labelledby="open-source">
             <h2 id="open-source">Open source</h2>
             <ul>{resume.openSource.map((item) => <li>{item}</li>)}</ul>
         </section>
 
-        <section class="section" aria-labelledby="education">
+        <section aria-labelledby="education">
             <h2 id="education">Education</h2>
-            <p>
-                {resume.education.school}: {resume.education.degree}
-            </p>
+            <p>{resume.education.school}, {resume.education.degree}</p>
         </section>
     </article>
 </Base>

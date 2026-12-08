@@ -7,6 +7,9 @@ export const publicPaths = (contactEnabled: boolean) => [
     '/privacy',
     '/terms',
     '/accessibility',
+    // Site-specific pages (#32).
+    '/resume',
+    '/status',
     ...(contactEnabled ? ['/contact'] : []),
 ]
 

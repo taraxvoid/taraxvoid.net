@@ -8,6 +8,8 @@ describe('publicPaths', () => {
             '/privacy',
             '/terms',
             '/accessibility',
+            '/resume',
+            '/status',
         ])
     })
 

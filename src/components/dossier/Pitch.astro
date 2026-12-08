@@ -1,0 +1,39 @@
+---
+import Check from './Check.astro'
+import SectionHeading from './SectionHeading.astro'
+
+// The case for hiring, above the fold. Every claim here is drawn from the
+// vendored resume (src/data/resume.json); keep them in step when it changes.
+const proofs = [
+    { claim: 'Staging rebuilds from hours to minutes', source: '@Lindsay' },
+    { claim: 'DevSecOps for product and infra teams', source: '@Datadog' },
+    {
+        claim: 'Published research and high-impact defensive cyber operations',
+        source: '@MITRE',
+    },
+]
+---
+
+<section class="pitch" aria-labelledby="whoami">
+    <SectionHeading id="whoami">About Me</SectionHeading>
+    <p class="pitch-lede">
+        Production-grade CI/CD and paved-road security for SWEs and agents.
+    </p>
+    <p class="pitch-lede">
+        Seasoned operator with hyperscale, gov/mil/intel and Fortune 50
+        experience.
+    </p>
+    <ul class="pitch-proofs">
+        {
+            proofs.map((proof) => (
+                <li>
+                    <Check size={15} />
+                    <span>
+                        {proof.claim}{' '}
+                        <span class="mono pitch-source">{proof.source}</span>
+                    </span>
+                </li>
+            ))
+        }
+    </ul>
+</section>

@@ -6,7 +6,7 @@
  */
 :root {
     color-scheme: light dark;
-    --bg: light-dark(#ffffff, #0f1115);
+    --bg: light-dark(#dcdad4, #2b2935);
     --surface: light-dark(#f5f6f8, #171a21);
     --fg: light-dark(#1a1d23, #e8eaed);
     --muted: light-dark(#4a5160, #a4abb8);
