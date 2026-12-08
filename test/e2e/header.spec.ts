@@ -231,7 +231,7 @@ test('a focused element in the page is not left under the bar', async ({
 })
 
 // The template ships without a mark (site.config.ts header.mark), so add the
-// same markup SiteHeader renders for one.
+// same markup SiteHeader renders for one, unless the site already has one.
 test.describe('with a brand mark', () => {
     test.use({ reducedMotion: 'reduce' })
 
@@ -240,6 +240,7 @@ test.describe('with a brand mark', () => {
     }) => {
         await openTall(page)
         await page.evaluate(() => {
+            if (document.querySelector('[data-brand] .brand-mark')) return
             const header = document.querySelector('[data-site-header]')
             header?.toggleAttribute('data-has-mark', true)
             const mark = document.createElement('img')
