@@ -19,4 +19,4 @@ jobs:
       contents: read
       issues: write # the drift issue
       actions: read # environments
-    uses: taraxvoid/voidflow/.github/workflows/voidflow-drift.yml@8dc0c3da6032eb0b824d72896850b2fe873cb2d4 # v1.13.0
+    uses: taraxvoid/voidflow/.github/workflows/voidflow-drift.yml@aebef91b0e55af6eb1252fd69a7986c257364464 # v1.14.0
