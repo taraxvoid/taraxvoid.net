@@ -542,8 +542,9 @@ a:hover {
 }
 
 .pitch-source {
-    font-size: 0.875rem;
-    color: var(--secondary);
+    font-size: 0.9375rem;
+    /* Courier's thin strokes wash out in gray on the dark sheet (#17). */
+    color: light-dark(var(--secondary), var(--ink));
     white-space: nowrap;
 }
 
