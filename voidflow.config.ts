@@ -3,4 +3,12 @@
 // because the template pins an older @taraxvoid/voidflow without the
 // `/config` export.
 
-export default { kind: 'site' }
+export default {
+    kind: 'site',
+    // Every opt-in setting stated, not left to voidflow's defaults. pvr has
+    // no off state in voidflow, so it is off by not being enabled.
+    settings: {
+        enable: ['ai-scan'],
+        disable: ['auto-merge', 'update-branch', 'delete-branch-on-merge'],
+    },
+}
