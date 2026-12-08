@@ -48,19 +48,20 @@
     // Worker Previews (`wrangler preview`, needs Wrangler >= 4.135). Previews do
     // not inherit production settings, so point them at separate resources: a PR
     // preview must never write to production content. Create these once
-    // (see README) and replace the placeholder id. Cron triggers and routes
+    // (see README). Cron triggers and routes
     // stay top-level only; they do not apply to previews.
     "previews": {
-        // replace the placeholder ids. SESSION is the Astro adapter's session
-        // store; production gets it provisioned on deploy.
+        // Reused from the old taraxvoid.com worker's previews. SESSION is the
+        // Astro adapter's session store; production gets it provisioned on
+        // deploy.
         "kv_namespaces": [
             {
                 "binding": "SESSION",
-                "id": "REPLACE-WITH-PREVIEW-SESSION-KV-ID"
+                "id": "466e5adbf39e4f628dbfdd309e348b2e"
             },
             {
                 "binding": "RATE_LIMIT",
-                "id": "REPLACE-WITH-PREVIEW-RATE-LIMIT-KV-ID"
+                "id": "dbda18650579482a8303c6082364198c"
             }
         ],
         // No Turnstile hostnames: the contact form refuses to send from
@@ -73,14 +74,14 @@
         "d1_databases": [
             {
                 "binding": "DB",
-                "database_name": "taraxvoid-preview",
-                "database_id": "REPLACE-WITH-PREVIEW-D1-ID"
+                "database_name": "taraxvoid-com-preview",
+                "database_id": "3cfa3b71-5130-41c6-a9f0-2387ea0a99a7"
             }
         ],
         "r2_buckets": [
             {
                 "binding": "MEDIA",
-                "bucket_name": "taraxvoid-media-preview"
+                "bucket_name": "taraxvoid-com-media-preview"
             }
         ]
     },
