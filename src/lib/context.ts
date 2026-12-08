@@ -48,7 +48,7 @@ export interface ContextAnalytics {
 
 /** The brand images a context may set for its header lockup. */
 export interface ContextHeader {
-    /** Square mark: a path under public/ or a URL. Empty means none. */
+    /** Mark: a path under public/, a URL, or an SVG under /src/brand/ (inlined). Empty means none. */
     mark: string
     /** Wordmark SVG under src/brand/. Empty means the logo or the name. */
     wordmark: string

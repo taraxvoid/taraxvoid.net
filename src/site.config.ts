@@ -54,14 +54,17 @@ export const siteConfig = {
          * comes back to full size on the way up. Condensed, the logo scrolls
          * back to the top (smoothly unless reduced motion is on).
          */
-        condense: false,
+        condense: true,
         /**
          * Optional square brand mark (a path under public/, e.g.
          * '/mark.svg', or a URL) shown before the logo or site name. With a
          * mark, condensing slides the wordmark away and keeps the mark alone;
-         * without one, the logo or name just gets smaller.
+         * without one, the logo or name just gets smaller. A mark under
+         * /src/brand/ is inlined like the wordmark.
          */
-        mark: '',
+        // The TXV lockup (#30): TXV beside the name; condensed, or on a
+        // narrow screen, it reads TXV.sh (src/styles/dossier.css).
+        mark: '/src/brand/txv-sh.svg',
         /**
          * Optional wordmark SVG under src/brand/ (e.g.
          * '/src/brand/wordmark.svg'), inlined into the header in place of

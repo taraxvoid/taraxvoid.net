@@ -31,6 +31,11 @@ const wordmarkFiles = import.meta.glob<string>('/src/brand/*.svg', {
     eager: true,
 })
 const wordmarkSvg = resolveWordmark(wordmarkFiles, wordmark)
+// A mark under /src/brand/ is inlined the same way, so its strokes and fills
+// can follow the theme (currentColor) and the site's CSS can reach inside it.
+const markSvg = mark.startsWith('/src/brand/')
+    ? resolveWordmark(wordmarkFiles, mark)
+    : ''
 ---
 
 {/*
@@ -62,7 +67,18 @@ const wordmarkSvg = resolveWordmark(wordmarkFiles, wordmark)
         <nav aria-label="Main">
             <div class="lockup">
                 <a class="brand" href="/" data-brand>
-                    {mark && <img class="brand-mark" src={mark} alt="" />}
+                    {
+                        markSvg ? (
+                            <span
+                                class="brand-mark brand-mark-svg"
+                                aria-hidden="true"
+                            >
+                                <Fragment set:html={markSvg} />
+                            </span>
+                        ) : (
+                            mark && <img class="brand-mark" src={mark} alt="" />
+                        )
+                    }
                     <span class="brand-wordmark">
                         <span class="brand-wordmark-inner">
                             {

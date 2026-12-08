@@ -17,6 +17,13 @@ const links = [
     // Site-specific: voidlight status report (src/pages/status.astro).
     { href: '/status', label: 'Status' },
 ]
+// Site-specific (#30): which commit is live. CI sets GIT_SHA; a local build
+// says 'dev' and gets no link.
+const rev = __BUILD_SHA__
+const commitUrl =
+    rev === 'dev'
+        ? undefined
+        : `https://github.com/taraxvoid/taraxvoid.net/commit/${rev}`
 ---
 
 <footer class="site-footer">
@@ -33,4 +40,8 @@ const links = [
             )
         }
     </div>
+    <p class="footer-rev">
+        taraxvoid.com, rev{' '}
+        {commitUrl ? <a href={commitUrl}>{rev}</a> : rev}
+    </p>
 </footer>

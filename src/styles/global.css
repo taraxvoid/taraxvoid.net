@@ -123,6 +123,17 @@ a {
     z-index: 1;
 }
 
+/* An inlined mark (header.mark under /src/brand/): sized by its height. */
+.brand-mark-svg {
+    color: var(--brand-mark, currentColor);
+}
+
+.brand-mark-svg > svg {
+    display: block;
+    block-size: 100%;
+    inline-size: auto;
+}
+
 /* A grid track collapses smoothly to zero width (1fr -> 0fr). */
 .brand-wordmark {
     display: grid;
