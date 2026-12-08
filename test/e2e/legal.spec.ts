@@ -29,15 +29,20 @@ for (const { path, heading } of pages) {
 test('the footer links to every enabled legal page', async ({ page }) => {
     await page.goto('/')
     const legal = page.getByRole('navigation', { name: 'Legal' })
-    for (const name of ['Privacy', 'Terms', 'Accessibility']) {
+    // Always-on pages, plus the site's Status link (#32).
+    for (const name of ['Privacy', 'Terms', 'Accessibility', 'Status']) {
         await expect(legal.getByRole('link', { name })).toBeVisible()
     }
-    await expect(
-        legal.getByRole('link', { name: 'Sub-processors' }),
-    ).toHaveCount(0)
-    await expect(legal.getByRole('link', { name: /Do not sell/ })).toHaveCount(
-        0,
-    )
+    // Optional pages: linked exactly when site.config.ts turns them on.
+    const optional = [
+        ['Sub-processors', siteConfig.legal.subProcessorsPage],
+        [/Do not sell/, siteConfig.legal.doNotSellPage],
+    ] as const
+    for (const [name, enabled] of optional) {
+        await expect(legal.getByRole('link', { name })).toHaveCount(
+            enabled ? 1 : 0,
+        )
+    }
 })
 
 const optional = [
