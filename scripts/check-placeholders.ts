@@ -7,12 +7,12 @@
 import { readFileSync } from 'node:fs'
 import { findPlaceholders } from '../src/lib/placeholders.ts'
 
-const files = Object.fromEntries(
-    ['src/site.config.ts', 'wrangler.jsonc'].map((path) => [
-        path,
-        readFileSync(path, 'utf8'),
-    ]),
-)
+// Literal paths, not a mapped list: static analysis flags a non-literal
+// readFileSync argument as path traversal even when the list is constant.
+const files = {
+    'src/site.config.ts': readFileSync('src/site.config.ts', 'utf8'),
+    'wrangler.jsonc': readFileSync('wrangler.jsonc', 'utf8'),
+}
 
 const found = findPlaceholders(files)
 if (found.length > 0) {
