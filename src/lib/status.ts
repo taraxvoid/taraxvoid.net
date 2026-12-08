@@ -98,26 +98,85 @@ export function parseSpend(value: unknown): Spend | null {
 const isObject = (v: unknown): v is Record<string, unknown> =>
     typeof v === 'object' && v !== null
 
-/** The snapshot if it is one this page understands, else null. */
+const isNumber = (v: unknown): v is number =>
+    typeof v === 'number' && Number.isFinite(v)
+
+const isDistribution = (v: unknown): v is Record<string, unknown> =>
+    isObject(v) && isRate(v.median) && isRate(v.p90) && isNumber(v.samples)
+
+const isDelivery = (v: unknown) =>
+    isObject(v) &&
+    isNumber(v.deploys) &&
+    isRate(v.deploysPerWeek) &&
+    isDistribution(v.leadTime) &&
+    isObject(v.changeFailureRate) &&
+    isRate(v.changeFailureRate.rate) &&
+    isNumber(v.changeFailureRate.failed) &&
+    isNumber(v.changeFailureRate.total) &&
+    isDistribution(v.timeToRestore) &&
+    isNumber(v.timeToRestore.currentlyRed) &&
+    isDistribution(v.ciDuration)
+
+/** Only http(s) links reach an href; a javascript: URL would run on this origin. */
+const isWebUrl = (v: unknown): v is string => {
+    if (typeof v !== 'string') return false
+    try {
+        const { protocol } = new URL(v)
+        return protocol === 'https:' || protocol === 'http:'
+    } catch {
+        return false
+    }
+}
+
+const isRepo = (v: unknown) =>
+    isObject(v) &&
+    typeof v.name === 'string' &&
+    isWebUrl(v.url) &&
+    isDelivery(v.delivery)
+
+const isUptimeTarget = (v: unknown) =>
+    isObject(v) &&
+    typeof v.name === 'string' &&
+    isWebUrl(v.url) &&
+    (v.up === null || typeof v.up === 'boolean') &&
+    isRate(v.latencyMs) &&
+    isRate(v.uptime24h) &&
+    isRate(v.uptime30d)
+
+const isSupplyChain = (v: unknown) =>
+    isObject(v) &&
+    isNumber(v.renovateMerged) &&
+    isDistribution(v.renovateTimeOpen) &&
+    isObject(v.pinnedRefs) &&
+    isNumber(v.pinnedRefs.pinned) &&
+    isNumber(v.pinnedRefs.total) &&
+    isRate(v.pinnedRefs.rate) &&
+    isObject(v.findings) &&
+    isRate(v.findings.zizmor) &&
+    isRate(v.findings.gitleaks)
+
+/**
+ * The snapshot if it is one this page understands, else null. Checks every
+ * field StatusReport reads, so a partial snapshot degrades to "unavailable"
+ * instead of throwing while the page renders.
+ */
 export function parseStatus(value: unknown): StatusSnapshot | null {
     if (!isObject(value) || value.version !== 1) return null
     const { delivery, supplyChain, repos, uptime, warnings } = value
     if (
         typeof value.generatedAt !== 'string' ||
         Number.isNaN(Date.parse(value.generatedAt)) ||
-        typeof value.windowDays !== 'number' ||
-        !isObject(delivery) ||
-        !isObject(delivery.changeFailureRate) ||
-        !isObject(delivery.leadTime) ||
-        !isObject(delivery.timeToRestore) ||
-        !isObject(delivery.ciDuration) ||
-        !isObject(supplyChain) ||
-        !isObject(supplyChain.pinnedRefs) ||
-        !isObject(supplyChain.findings) ||
+        !isNumber(value.windowDays) ||
+        !isDelivery(delivery) ||
+        !isSupplyChain(supplyChain) ||
         !isObject(repos) ||
+        !isNumber(repos.privateCount) ||
         !Array.isArray(repos.public) ||
+        !repos.public.every(isRepo) ||
         !Array.isArray(uptime) ||
-        !Array.isArray(warnings)
+        !uptime.every(isUptimeTarget) ||
+        !Array.isArray(warnings) ||
+        !warnings.every((w) => typeof w === 'string')
     ) {
         return null
     }

@@ -84,6 +84,67 @@ describe('parseStatus', () => {
     ])('rejects %#', (value) => {
         expect(parseStatus(value)).toBeNull()
     })
+
+    // Fields StatusReport reads below the top level: a gap here used to
+    // throw while rendering instead of degrading to "unavailable".
+    const repo = {
+        name: 'r',
+        url: 'https://github.com/o/r',
+        delivery: snapshot.delivery,
+    }
+    test('accepts public repos with full delivery numbers', () => {
+        const value = {
+            ...snapshot,
+            repos: { public: [repo], privateCount: 0 },
+        }
+        expect(parseStatus(value)?.repos.public).toEqual([repo])
+    })
+    test.each([
+        ['a repo without delivery', { ...repo, delivery: undefined }],
+        [
+            'a repo without lead time',
+            { ...repo, delivery: { ...snapshot.delivery, leadTime: null } },
+        ],
+        ['a javascript: repo link', { ...repo, url: 'javascript:alert(1)' }],
+        ['a relative repo link', { ...repo, url: '/x' }],
+    ])('rejects %s', (_, bad) => {
+        expect(
+            parseStatus({
+                ...snapshot,
+                repos: { public: [bad], privateCount: 0 },
+            }),
+        ).toBeNull()
+    })
+    test.each([
+        [
+            'an uptime target with a data: link',
+            {
+                ...snapshot,
+                uptime: [{ ...snapshot.uptime[0], url: 'data:,x' }],
+            },
+        ],
+        ['an uptime entry that is not an object', { ...snapshot, uptime: [1] }],
+        [
+            'missing renovateTimeOpen',
+            {
+                ...snapshot,
+                supplyChain: {
+                    ...snapshot.supplyChain,
+                    renovateTimeOpen: undefined,
+                },
+            },
+        ],
+        [
+            'a missing CI duration',
+            {
+                ...snapshot,
+                delivery: { ...snapshot.delivery, ciDuration: undefined },
+            },
+        ],
+        ['a non-string warning', { ...snapshot, warnings: [{}] }],
+    ])('rejects %s', (_, value) => {
+        expect(parseStatus(value)).toBeNull()
+    })
 })
 
 describe('fetchStatus', () => {
