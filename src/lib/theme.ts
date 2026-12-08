@@ -10,6 +10,8 @@
  * two in sync.
  */
 
+import { scriptLiteral } from './script-literal'
+
 export type ThemePreference = 'system' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'
 
@@ -85,5 +87,5 @@ export function themeColorFor(
 
 /** The blocking script for <head>, as text so the page's CSP can hash it. */
 export function themeInitScript(): string {
-    return `try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t==="light"||t==="dark"){document.documentElement.setAttribute("${THEME_ATTRIBUTE}",t);document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",${JSON.stringify(THEME_COLORS)}[t])})}}catch(e){}`
+    return `try{var t=localStorage.getItem(${scriptLiteral(THEME_STORAGE_KEY)});if(t==="light"||t==="dark"){document.documentElement.setAttribute("${THEME_ATTRIBUTE}",t);document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",${scriptLiteral(THEME_COLORS)}[t])})}}catch(e){}`
 }
