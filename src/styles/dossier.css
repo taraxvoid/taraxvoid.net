@@ -271,32 +271,10 @@ a:hover {
     }
 }
 
-@media (max-width: 39.99rem) {
-    .site-header nav .lockup {
-        flex-basis: 100%;
-    }
-
-    .header-handle {
-        order: 1;
-        flex-basis: auto;
-        margin-inline-end: auto;
-    }
-
-    .theme-toggle {
-        order: 2;
-    }
-
-    /* Three to a row: the 28% basis keeps them off the handle's row. */
-    .site-header nav > a {
-        order: 3;
-        flex: 1 1 28%;
-        padding-inline: 0.5rem;
-    }
-}
-
-/* Between the two the sheet is too narrow for one row once Blog is there:
-   the narrow layout's rows, with an explicit break above the links. */
-@media (min-width: 40rem) and (max-width: 63.99rem) {
+/* Under 64rem the sheet is too narrow for one row once Blog is there: the
+   lockup, then handle and toggle, then equal buttons. The pseudo-element is
+   an explicit row break, so no link ever lands beside the toggle. */
+@media (max-width: 63.99rem) {
     .site-header nav .lockup {
         flex-basis: 100%;
     }
@@ -321,17 +299,20 @@ a:hover {
     .site-header nav > a {
         order: 4;
         flex: 1 1 0;
+        padding-inline: 0.5rem;
+    }
+}
+
+/* The smallest phones: three buttons still fit one row. */
+@media (max-width: 23.99rem) {
+    .site-header nav {
+        column-gap: 0.25rem;
     }
 
-    .site-header[data-condensed] nav .lockup {
-        flex: 1 1 0;
-        min-inline-size: calc(1.5rem * 95 / 24);
-        overflow: hidden;
-    }
-
-    .site-header[data-condensed] .header-handle {
-        order: 1;
-        margin-inline-end: 0;
+    .site-header nav > a {
+        padding-inline: 0.25rem;
+        font-size: 0.8125rem;
+        letter-spacing: normal;
     }
 }
 
@@ -784,8 +765,10 @@ a:hover {
     .site-header .brand {
         font-size: 1.25rem;
     }
+}
 
-    /* Condensed: TXV.sh, the GitHub icon and the toggle share one row. */
+@media (max-width: 63.99rem) {
+    /* Condensed: the mark, the GitHub icon and the toggle share one row. */
     /* A zero basis so the name, still sliding away, can never push the
        icon and toggle onto another row: that would make the bar taller
        than the full-size one for a moment, and the page would jump. */
@@ -794,12 +777,6 @@ a:hover {
         /* TXV.sh at 1.5rem tall. */
         min-inline-size: calc(1.5rem * 95 / 24);
         overflow: hidden;
-    }
-
-    /* Wide enough that no link fits beside the toggle, so they get their
-       own row. */
-    .site-header[data-condensed] nav > a {
-        flex-basis: 34%;
     }
 
     .site-header[data-condensed] .header-handle {
