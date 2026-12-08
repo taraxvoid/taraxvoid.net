@@ -1,5 +1,5 @@
 ---
-import { switcherLinks, switcherName } from '../lib/header'
+import { isCurrentPath, switcherLinks, switcherName } from '../lib/header'
 import { resolveWordmark } from '../lib/wordmark'
 import { siteConfig } from '../site.config'
 import ThemeToggle from './ThemeToggle.astro'
@@ -143,6 +143,11 @@ const wordmarkSvg = resolveWordmark(wordmarkFiles, wordmark)
                 menu?.items.map((item) => (
                     <a
                         href={item.url}
+                        aria-current={
+                            isCurrentPath(Astro.url.pathname, item.url)
+                                ? 'page'
+                                : undefined
+                        }
                         target={item.target}
                         rel={
                             item.target === '_blank'

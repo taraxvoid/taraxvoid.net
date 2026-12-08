@@ -4,6 +4,7 @@ import {
     DEFAULT_CONDENSE_OPTIONS,
     type HeaderState,
     INITIAL_HEADER_STATE,
+    isCurrentPath,
     isPlainPrimaryClick,
     nextHeaderState,
     scrollBehaviorFor,
@@ -194,5 +195,30 @@ describe('switcherLinks', () => {
 
     it('names the summary after the current host', () => {
         expect(switcherName(org)).toBe('Switch site, current: example.org')
+    })
+})
+
+describe('isCurrentPath', () => {
+    it('matches the page itself, with or without a trailing slash', () => {
+        expect(isCurrentPath('/resume', '/resume')).toBe(true)
+        expect(isCurrentPath('/resume/', '/resume')).toBe(true)
+    })
+
+    it('matches pages under a section', () => {
+        expect(isCurrentPath('/blog/some-entry', '/blog')).toBe(true)
+    })
+
+    it('does not match a page that only shares a prefix', () => {
+        expect(isCurrentPath('/resume.json', '/resume')).toBe(false)
+        expect(isCurrentPath('/blogroll', '/blog')).toBe(false)
+    })
+
+    it('marks home only on home', () => {
+        expect(isCurrentPath('/', '/')).toBe(true)
+        expect(isCurrentPath('/resume', '/')).toBe(false)
+    })
+
+    it('ignores links off the site', () => {
+        expect(isCurrentPath('/', 'https://github.com/')).toBe(false)
     })
 })

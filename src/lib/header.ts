@@ -137,3 +137,18 @@ export function switcherLinks(
 export function switcherName(current: SiteContext): string {
     return `Switch site, current: ${current.host}`
 }
+
+/**
+ * Whether a header link points at the current page or the section it is in,
+ * for aria-current="page". Home matches only itself; `/resume` matches
+ * `/resume/` and `/resume/x` but not `/resume.json`. Off-site links never
+ * match.
+ */
+export function isCurrentPath(pathname: string, href: string): boolean {
+    if (!href.startsWith('/') || href.startsWith('//')) return false
+    const trim = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
+    const page = trim(pathname)
+    const link = trim(href)
+    if (link === '/') return page === '/'
+    return page === link || page.startsWith(`${link}/`)
+}
