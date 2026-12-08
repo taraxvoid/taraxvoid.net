@@ -66,7 +66,7 @@ const markSvg = mark.startsWith('/src/brand/')
     <div class="site-header-bar">
         <nav aria-label="Main">
             <div class="lockup">
-                <a class="brand" href="/" data-brand>
+                <a class="brand" href="/" data-brand={siteTitle}>
                     {
                         markSvg ? (
                             <span
@@ -259,7 +259,12 @@ const markSvg = mark.startsWith('/src/brand/')
             if (next.condensed) reserveFullHeight();
             state = next;
             header?.toggleAttribute("data-condensed", state.condensed);
-            if (state.condensed) brand?.setAttribute("aria-label", "Back to top");
+            // The name keeps the visible wordmark in it (WCAG 2.5.3).
+            if (state.condensed)
+                brand?.setAttribute(
+                    "aria-label",
+                    `${brand.dataset.brand}, back to top`,
+                );
             else {
                 brand?.removeAttribute("aria-label");
                 reserveFullHeight();

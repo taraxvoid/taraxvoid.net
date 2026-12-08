@@ -100,7 +100,7 @@ test.describe('condensed, the logo goes back to the top', () => {
         test('jumps straight there, without navigating', async ({ page }) => {
             await openTall(page, '/privacy')
             await scrollTo(page, 900)
-            await expect(brand(page)).toHaveAccessibleName('Back to top')
+            await expect(brand(page)).toHaveAccessibleName(/, back to top$/)
             await brand(page).click()
             // Instant: no waiting for an animation.
             expect(await page.evaluate(() => window.scrollY)).toBe(0)

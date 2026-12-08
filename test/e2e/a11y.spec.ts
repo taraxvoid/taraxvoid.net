@@ -32,6 +32,15 @@ test.describe('interactive states', () => {
     }) => {
         await page.goto('/privacy')
         await page.getByRole('radio', { name: 'Dark', exact: true }).check()
+        // Axe must not sample the colors halfway through the toggle's fade.
+        await page.evaluate(() =>
+            Promise.all(
+                document
+                    .getAnimations()
+                    .filter((a) => a instanceof CSSTransition)
+                    .map((a) => a.finished),
+            ),
+        )
         const { violations } = await new AxeBuilder({ page }).analyze()
         expect(violations.map((v) => v.id)).toEqual([])
     })
