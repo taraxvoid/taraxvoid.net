@@ -18,7 +18,6 @@ test.skip(!process.env.EDITOR_E2E, 'run with `aube run test:e2e:editor`')
 test('editor sign-in sets exactly what the privacy page lists; visitors get nothing', async ({
     page,
     context,
-    browser,
 }) => {
     test.setTimeout(240_000)
 
@@ -55,21 +54,34 @@ test('editor sign-in sets exactly what the privacy page lists; visitors get noth
         () => button('Create passkey').click({ timeout: 5_000 }),
         button(/Open the dashboard/),
     )
+    // The wizard leaves the new admin signed in.
+    // A CSS locator: the first-run welcome dialog hides the page from roles.
+    const dashboard = page.locator('main h1', { hasText: 'Dashboard' })
     await advance(
         () => button(/Open the dashboard/).click({ timeout: 5_000 }),
-        button(/passkey/i).first(),
+        dashboard,
     )
-    await button(/passkey/i)
-        .first()
-        .click()
-    await page.waitForURL(/\/_emdash\/admin(?!\/login)/)
+    await page.waitForLoadState('networkidle')
+    const fromSetup = (await context.cookies()).map((c) => c.name)
+
+    // Drop that session and sign in with the passkey, as a returning editor.
+    await context.clearCookies()
+    await page.goto('/_emdash/admin/login')
+    await advance(
+        () =>
+            button(/passkey/i)
+                .first()
+                .click({ timeout: 5_000 }),
+        dashboard,
+    )
 
     // Let the admin and the editing toolbar write whatever they will.
     await page.waitForLoadState('networkidle')
     await page.goto('/')
     await page.waitForLoadState('networkidle')
 
-    const cookies = (await context.cookies()).map((c) => c.name).sort()
+    const signedIn = (await context.cookies()).map((c) => c.name)
+    const cookies = [...new Set([...fromSetup, ...signedIn])].sort()
     const keys = (await page.evaluate(() => Object.keys(localStorage))).sort()
     expect(cookies).toEqual(['__em_d1_bookmark', 'astro-session'])
     expect(keys).toEqual(['emdash-editor', 'emdash-toolbar-labels'])
@@ -84,14 +96,14 @@ test('editor sign-in sets exactly what the privacy page lists; visitors get noth
         expect(c.httpOnly).toBe(true)
     }
 
-    // A visitor to the now set-up site gets no cookies and no storage.
-    const visitor = await browser.newContext()
-    const vpage = await visitor.newPage()
-    for (const path of ['/', '/posts', '/privacy']) {
-        await vpage.goto(new URL(path, page.url()).href)
-        await vpage.waitForLoadState('networkidle')
+    // A visitor to the now set-up site gets no cookies and no storage. The
+    // same context, emptied: the sandboxed browser can't open a second one.
+    await context.clearCookies()
+    await page.evaluate(() => localStorage.clear())
+    for (const path of ['/', '/blog', '/privacy']) {
+        await page.goto(path)
+        await page.waitForLoadState('networkidle')
+        expect(await context.cookies()).toEqual([])
+        expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
     }
-    expect(await visitor.cookies()).toEqual([])
-    expect(await vpage.evaluate(() => Object.keys(localStorage))).toEqual([])
-    await visitor.close()
 })
