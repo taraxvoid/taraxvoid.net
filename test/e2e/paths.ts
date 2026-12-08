@@ -1,8 +1,14 @@
 import { siteConfig } from '../../src/site.config'
 
-// Every public page; add new ones as they are created. /contact joins when
-// the form is enabled in site.config.ts.
-export const publicPaths = (contactEnabled: boolean) => [
+// Every public page; add new ones as they are created. Optional pages join
+// when site.config.ts turns them on.
+export const publicPaths = ({
+    contact = false,
+    subProcessors = false,
+}: {
+    contact?: boolean
+    subProcessors?: boolean
+} = {}) => [
     '/',
     '/privacy',
     '/terms',
@@ -10,7 +16,11 @@ export const publicPaths = (contactEnabled: boolean) => [
     // Site-specific pages (#32).
     '/resume',
     '/status',
-    ...(contactEnabled ? ['/contact'] : []),
+    ...(subProcessors ? ['/sub-processors'] : []),
+    ...(contact ? ['/contact'] : []),
 ]
 
-export const paths = publicPaths(siteConfig.contact.enabled)
+export const paths = publicPaths({
+    contact: siteConfig.contact.enabled,
+    subProcessors: siteConfig.legal.subProcessorsPage,
+})
