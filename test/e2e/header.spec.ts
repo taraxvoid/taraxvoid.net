@@ -372,3 +372,22 @@ test.describe('with an SVG wordmark', () => {
             .toBeLessThan(full)
     })
 })
+
+test('between phone and full width, the links get their own row', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 800, height: 700 })
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Main' })
+    const box = async (name: string) =>
+        // biome-ignore lint/style/noNonNullAssertion: visible, so it has a box
+        (await nav.getByRole('link', { name, exact: true }).boundingBox())!
+    const toggle = await page.locator('.theme-toggle').boundingBox()
+    const resume = await box('Resume')
+    const contact = await box('Contact')
+
+    expect(contact.y).toBe(resume.y)
+    expect(resume.y).toBeGreaterThanOrEqual(
+        (toggle?.y ?? 0) + (toggle?.height ?? 0),
+    )
+})

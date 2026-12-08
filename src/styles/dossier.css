@@ -164,7 +164,7 @@ a:hover {
 /*
  * Masthead: SiteHeader restyled. Side rules frame it as one block; the
  * lockup and the GitHub handle sit left, Resume | Contact and the theme
- * toggle right. Under 40rem the nav gets its own row of equal buttons.
+ * toggle right. Under 64rem the nav gets its own row of equal buttons.
  */
 .site-header-bar {
     background: var(--paper);
@@ -265,7 +265,7 @@ a:hover {
     }
 
     /* Tight enough that Resume, Blog, Contact and the toggle stay beside the
-       lockup on the 880px sheet. */
+       lockup on the full-width sheet. */
     .site-header nav > a {
         padding-inline: 0.75rem;
     }
@@ -291,6 +291,47 @@ a:hover {
         order: 3;
         flex: 1 1 28%;
         padding-inline: 0.5rem;
+    }
+}
+
+/* Between the two the sheet is too narrow for one row once Blog is there:
+   the narrow layout's rows, with an explicit break above the links. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+    .site-header nav .lockup {
+        flex-basis: 100%;
+    }
+
+    .header-handle {
+        order: 1;
+        flex-basis: auto;
+        margin-inline-end: auto;
+    }
+
+    .theme-toggle {
+        order: 2;
+    }
+
+    .site-header nav::after {
+        content: "";
+        order: 3;
+        flex-basis: 100%;
+        margin-block-start: -0.5rem;
+    }
+
+    .site-header nav > a {
+        order: 4;
+        flex: 1 1 0;
+    }
+
+    .site-header[data-condensed] nav .lockup {
+        flex: 1 1 0;
+        min-inline-size: calc(1.5rem * 95 / 24);
+        overflow: hidden;
+    }
+
+    .site-header[data-condensed] .header-handle {
+        order: 1;
+        margin-inline-end: 0;
     }
 }
 
