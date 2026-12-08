@@ -3,6 +3,7 @@
 import { defineMiddleware } from 'astro:middleware'
 import { PREVIEW_COOKIE, previewCookie, resolveContext } from './lib/context'
 import { hostRedirect } from './lib/host-redirect'
+import { securityHeaders } from './lib/security-headers'
 import { SITE_CONTEXTS as CONTEXTS } from './lib/site-contexts'
 import { siteConfig } from './site.config'
 
@@ -34,18 +35,20 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     ctx.locals.contexts = CONTEXTS
     ctx.locals.production = resolution.production
     const response = await next()
-    const noindex = !resolution.context.indexable
-    if (!resolution.setPreviewCookie && !noindex) return response
     const out = new Response(response.body, response)
+    // Security headers on every rendered response (site-specific, #32); a
+    // header the route already set (an Emdash CSP, say) wins.
+    const https = ctx.url.protocol === 'https:'
+    for (const [name, value] of Object.entries(securityHeaders(https))) {
+        if (!out.headers.has(name)) out.headers.set(name, value)
+    }
     // Every response of a context that keeps out of search, not only HTML.
-    if (noindex) out.headers.set('X-Robots-Tag', 'noindex')
+    if (!resolution.context.indexable)
+        out.headers.set('X-Robots-Tag', 'noindex')
     if (resolution.setPreviewCookie) {
         out.headers.append(
             'Set-Cookie',
-            previewCookie(
-                resolution.setPreviewCookie,
-                ctx.url.protocol === 'https:',
-            ),
+            previewCookie(resolution.setPreviewCookie, https),
         )
     }
     return out
