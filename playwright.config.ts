@@ -16,4 +16,8 @@ const projects = sandboxed
       ])
     : defaultProjects
 
-export default definePreviewConfig({ runner: 'aube', ciPort: 4242, projects })
+// scripts/test-editor-e2e.sh fixes the port to match the origin it bakes into
+// the build, and the helper only reads PLAYWRIGHT_TEST_PORT outside CI.
+const ciPort = Number(process.env.PLAYWRIGHT_TEST_PORT ?? 4242)
+
+export default definePreviewConfig({ runner: 'aube', ciPort, projects })
