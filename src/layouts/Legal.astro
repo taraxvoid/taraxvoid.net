@@ -18,8 +18,7 @@ const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
             Last updated {siteConfig.legal.updated}
             <span aria-hidden="true"> - </span>
             <span>
-                Site version {__BUILD_VERSION__} ({__BUILD_SHA__}), built{' '}
-                {__BUILD_DATE__}
+                {`Site version ${__BUILD_VERSION__} (${__BUILD_SHA__}), built ${__BUILD_DATE__}`}
             </span>
         </p>
         <slot />

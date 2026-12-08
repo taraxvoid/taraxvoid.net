@@ -11,6 +11,10 @@ import { siteConfig } from './src/site.config.ts'
 export default defineConfig({
     output: 'server',
     adapter: cloudflare(),
+    // Astro 7 defaults to JSX whitespace rules, which delete the space when a
+    // line breaks next to an element or {expression}. Biome rewraps lines, so
+    // words ran together. HTML rules keep it.
+    compressHTML: true,
     // URLs the old taraxvoid.net site published (#32), so old links and
     // search-console sitemap registrations keep landing somewhere.
     redirects: {

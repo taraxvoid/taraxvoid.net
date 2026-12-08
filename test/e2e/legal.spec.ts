@@ -144,6 +144,19 @@ test('the accessibility page claims no conformance level', async ({ page }) => {
     expect(text).not.toMatch(/conforms? (to|with)|Level A{1,3}\b|compliant/i)
 })
 
+// Astro's default JSX whitespace rules delete the space wherever the source
+// breaks a line next to an element or {expression} (astro.config.mjs).
+test('words keep their spaces across source line breaks', async ({ page }) => {
+    await page.goto('/privacy')
+    await expect(page.locator('main')).toContainText(
+        `what ${siteConfig.entity} collects`,
+    )
+    await page.goto('/accessibility')
+    const main = page.locator('main')
+    await expect(main).toContainText('build to WCAG 2.2 as our guideline')
+    await expect(main).toContainText(`us at ${siteConfig.contactEmail}.`)
+})
+
 test('the privacy page describes the storage the site really uses', async ({
     page,
 }) => {
