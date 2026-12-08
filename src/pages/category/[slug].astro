@@ -44,13 +44,13 @@ if (Astro.cache?.enabled) {
 			<ul>
 				{posts.map((post) => (
 					<li>
-						<a href={`/posts/${post.id}`}>
+						<a href={`/blog/${post.id}`}>
 							{post.data.featured_image && (
 								<div {...post.edit.featured_image}><Image image={post.data.featured_image} /></div>
 							)}
 							<h2 {...post.edit.title}>{post.data.title}</h2>
 						</a>
-						{post.data.excerpt && <p {...post.edit.excerpt}>{post.data.excerpt}</p>}
+						{post.data.summary && <p {...post.edit.summary}>{post.data.summary}</p>}
 					</li>
 				))}
 			</ul>

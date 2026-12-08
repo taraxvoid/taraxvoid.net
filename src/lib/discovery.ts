@@ -112,29 +112,39 @@ export interface LlmsOptions {
     contactEmail: string
     /** Site-specific pages listed after Home (e.g. a resume). */
     extraPages?: readonly { name: string; path: string; note: string }[]
+    /** Published blog entries, newest first. */
+    posts?: readonly { slug: string; title: string; summary: string }[]
 }
 
 /**
  * https://llmstxt.org: a short markdown map of the context. Emdash content
- * is dynamic, so it lists the fixed pages and the sitemap. Posts are listed
- * on the canonical context only, where content lives until slice 4.
+ * is dynamic, so it lists the fixed pages, the sitemap, and the blog entries
+ * as markdown once there are any. Entries are listed on the canonical
+ * context only, where content lives.
  */
 export function llmsTxt({
     context,
     origin,
     contactEmail,
     extraPages = [],
+    posts = [],
 }: LlmsOptions): string {
     const pages = [
         `- [Home](${origin}/): Latest content`,
         ...extraPages.map(
             (p) => `- [${p.name}](${origin}${p.path}): ${p.note}`,
         ),
-        ...(context.canonical ? [`- [Posts](${origin}/posts): All posts`] : []),
         ...FIXED_PAGES.map(
             (p) => `- [${p.name}](${origin}${p.path}): ${p.note}`,
         ),
     ]
+    const entries = posts.map(
+        (p) => `- [${p.title}](${origin}/blog/${p.slug}.md): ${p.summary}`,
+    )
+    const blog =
+        context.canonical && entries.length
+            ? `## Blog\n\n${entries.join('\n')}\n- [Feed](${origin}/blog/rss.xml): every entry, RSS\n\n`
+            : ''
     return `# ${context.name}
 
 > ${context.description}
@@ -143,7 +153,7 @@ export function llmsTxt({
 
 ${pages.join('\n')}
 
-## Sitemap
+${blog}## Sitemap
 
 - [sitemap.xml](${origin}/sitemap.xml): ${context.canonical ? 'every published page' : 'the pages of this site'}
 

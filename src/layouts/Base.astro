@@ -7,6 +7,8 @@ import Footer from '../components/Footer.astro'
 import HeadMeta from '../components/HeadMeta.astro'
 import PostHog from '../components/PostHog.astro'
 import SiteHeader from '../components/SiteHeader.astro'
+import { withBlogLink } from '../lib/blog'
+import { hasEntries } from '../lib/blog-data'
 import { contextOrigin } from '../lib/context'
 import { contextIdentity, contextSiteName } from '../lib/discovery'
 import { businessSchema, toJsonLdScript } from '../lib/structured-data'
@@ -44,13 +46,15 @@ const structuredData = [
     businessSchema(contextIdentity(siteConfig, context, contexts)),
     ...jsonLd.filter(Boolean),
 ]
-const [settingsResult, menuResult] = await Promise.all([
+const [settingsResult, menuResult, blog] = await Promise.all([
     getSiteSettingsWithCacheHint(),
     getMenuWithCacheHint('primary'),
+    hasEntries(),
 ])
 if (Astro.cache?.enabled) {
     Astro.cache.set(settingsResult.cacheHint)
     Astro.cache.set(menuResult.cacheHint)
+    if (blog.cacheHint) Astro.cache.set(blog.cacheHint)
 }
 
 const identity = resolveStarterSiteIdentity(settingsResult.data)
@@ -64,8 +68,9 @@ const fullTitle = titleIncludesSiteName ? title : `${title} - ${siteTitle}`
 const pageDescription = description ?? siteTagline
 // Site-specific (#32): the header nav comes from site.config.ts, so it is
 // the same on every database; the Emdash 'primary' menu is the fallback.
+// Blog joins it once an entry is published.
 const menu = siteConfig.header.nav.length
-    ? { items: siteConfig.header.nav }
+    ? { items: withBlogLink(siteConfig.header.nav, blog.any) }
     : menuResult.data
 
 const pageCtx = createPublicPageContext({
@@ -109,6 +114,17 @@ const pageCtx = createPublicPageContext({
 					set:html={toJsonLdScript(data)}
 				/>
 			))
+		}
+		<slot name="head" />
+		{
+			blog.any && (
+				<link
+					rel="alternate"
+					type="application/rss+xml"
+					title={`${siteTitle} blog`}
+					href="/blog/rss.xml"
+				/>
+			)
 		}
 		<EmDashHead page={pageCtx} />
 	</head>

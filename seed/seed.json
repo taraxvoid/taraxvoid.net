@@ -15,7 +15,7 @@
             "slug": "posts",
             "label": "Posts",
             "labelSingular": "Post",
-            "urlPattern": "/posts/{slug}",
+            "urlPattern": "/blog/{slug}",
             "supports": [
                 "drafts",
                 "revisions",
@@ -33,9 +33,37 @@
                     "searchable": true
                 },
                 {
-                    "slug": "featured_image",
-                    "label": "Featured Image",
-                    "type": "image"
+                    "slug": "kind",
+                    "label": "Kind",
+                    "type": "select",
+                    "defaultValue": "post",
+                    "validation": {
+                        "options": ["snippet", "post"]
+                    }
+                },
+                {
+                    "slug": "summary",
+                    "label": "Summary (what it does, when to use it)",
+                    "type": "text",
+                    "required": true,
+                    "searchable": true,
+                    "validation": {
+                        "maxLength": 200
+                    }
+                },
+                {
+                    "slug": "run",
+                    "label": "Run (command or config to copy)",
+                    "type": "text"
+                },
+                {
+                    "slug": "run_lang",
+                    "label": "Run language",
+                    "type": "select",
+                    "defaultValue": "sh",
+                    "validation": {
+                        "options": ["sh", "fish", "ts", "json", "yaml", "toml"]
+                    }
                 },
                 {
                     "slug": "content",
@@ -44,9 +72,9 @@
                     "searchable": true
                 },
                 {
-                    "slug": "excerpt",
-                    "label": "Excerpt",
-                    "type": "text"
+                    "slug": "featured_image",
+                    "label": "Featured Image",
+                    "type": "image"
                 }
             ]
         },
@@ -80,16 +108,7 @@
             "labelSingular": "Category",
             "hierarchical": true,
             "collections": ["posts"],
-            "terms": [
-                {
-                    "slug": "general",
-                    "label": "General"
-                },
-                {
-                    "slug": "updates",
-                    "label": "Updates"
-                }
-            ]
+            "terms": []
         },
         {
             "name": "tag",
@@ -97,16 +116,7 @@
             "labelSingular": "Tag",
             "hierarchical": false,
             "collections": ["posts"],
-            "terms": [
-                {
-                    "slug": "starter",
-                    "label": "Starter"
-                },
-                {
-                    "slug": "example",
-                    "label": "Example"
-                }
-            ]
+            "terms": []
         }
     ],
     "menus": [
@@ -127,105 +137,5 @@
             ]
         }
     ],
-    "widgetAreas": [
-        {
-            "name": "sidebar",
-            "label": "Sidebar",
-            "description": "Sidebar widget area",
-            "widgets": [
-                {
-                    "type": "component",
-                    "componentId": "core:categories",
-                    "title": "Categories"
-                },
-                {
-                    "type": "component",
-                    "componentId": "core:recent-posts",
-                    "title": "Recent Posts",
-                    "settings": {
-                        "count": 5
-                    }
-                }
-            ]
-        }
-    ],
-    "content": {
-        "pages": [
-            {
-                "id": "about",
-                "slug": "about",
-                "status": "published",
-                "data": {
-                    "title": "About",
-                    "content": [
-                        {
-                            "_type": "block",
-                            "style": "normal",
-                            "children": [
-                                {
-                                    "_type": "span",
-                                    "text": "This is the about page. Edit it in the admin panel or replace this template with your own design.",
-                                    "_key": "k1"
-                                }
-                            ],
-                            "_key": "k0"
-                        }
-                    ]
-                }
-            }
-        ],
-        "posts": [
-            {
-                "id": "post-1",
-                "slug": "welcome",
-                "status": "published",
-                "data": {
-                    "title": "Welcome",
-                    "excerpt": "Your first post. Replace this with your own content.",
-                    "content": [
-                        {
-                            "_type": "block",
-                            "style": "normal",
-                            "children": [
-                                {
-                                    "_type": "span",
-                                    "text": "This is a starter post. The templates in this project show the basic patterns for querying and rendering EmDash content. Replace them with your own design.",
-                                    "_key": "k1"
-                                }
-                            ],
-                            "_key": "k0"
-                        },
-                        {
-                            "_type": "block",
-                            "style": "h2",
-                            "children": [
-                                {
-                                    "_type": "span",
-                                    "text": "What to do next",
-                                    "_key": "k3"
-                                }
-                            ],
-                            "_key": "k2"
-                        },
-                        {
-                            "_type": "block",
-                            "style": "normal",
-                            "children": [
-                                {
-                                    "_type": "span",
-                                    "text": "Open the admin panel to add content, or edit the Astro pages in src/pages to change how content is displayed.",
-                                    "_key": "k5"
-                                }
-                            ],
-                            "_key": "k4"
-                        }
-                    ]
-                },
-                "taxonomies": {
-                    "category": ["general"],
-                    "tag": ["starter", "example"]
-                }
-            }
-        ]
-    }
+    "widgetAreas": []
 }

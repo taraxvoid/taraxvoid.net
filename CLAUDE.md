@@ -21,16 +21,17 @@ aube run check:licenses     # fails on GPL/AGPL etc.; one reviewed exception, se
 aube run test:push          # lint + check + unit + e2e (pre-push hook)
 ```
 
-In the Claude sandbox, e2e builds and runs need loopback in the Bash call's `allowed_domains` (`localhost`, `127.0.0.1`, `[::1]`). `test:e2e:editor` does not run there (it opens a second browser context).
+In the Claude sandbox, e2e builds and runs need loopback in the Bash call's `allowed_domains` (`localhost`, `127.0.0.1`, `[::1]`).
 
 Hooks (lefthook, shared from voidflow's `lefthook/site.yml`; install the binary with `mise install`): pre-commit formats and re-stages, then runs jactionlint, `check`, `test:unit`, and (when `package.json`, the lockfile or `scripts/check-licenses.ts` changes) licenses and `pnpm audit`. Pre-push runs `test:push`. Never bypass with `--no-verify`; fix the cause.
 
 ## This site
 
-taraxvoid.com (canonical) on the voidsite template; taraxvoid.net and taraxvoid.dev 301 to it (`redirectHosts` in `site.config.ts`, `src/lib/host-redirect.ts`, run first in `src/middleware.ts`). Tracking issue: #32. Keep template files close to upstream; site-specific code is `src/data/`, `src/lib/{host-redirect,resume-parse,status}.ts`, `src/pages/{resume,resume.json,status}.astro`/`.ts` and `src/components/StatusReport.astro`.
+taraxvoid.com (canonical) on the voidsite template; taraxvoid.net and taraxvoid.dev 301 to it (`redirectHosts` in `site.config.ts`, `src/lib/host-redirect.ts`, run first in `src/middleware.ts`). Tracking issue: #32. Keep template files close to upstream; site-specific code is `src/data/`, `src/lib/{host-redirect,resume-parse,status}.ts`, `src/pages/{resume,resume.json,status}.astro`/`.ts`, `src/components/StatusReport.astro` and the blog (`src/lib/{blog,blog-data,blog-feeds,portable-text-html}.ts`, `src/components/blog/`, `src/pages/blog/`).
 
 - **Resume** is vendored from taraxvoid/resumes (`src/data/resume.json`, `public/resume.{md,pdf}`). Never edit by hand; `vendor-resume.yml` opens the PR.
 - **Status** comes from voidlight's `/status.json` (`siteConfig.statusUrl`), fetched server-side; must degrade, never throw.
+- **Blog** is Emdash's `posts` collection (fields in `seed/seed.json`: kind, summary, optional runnable command). Each entry is also served as markdown (`/blog/<slug>.md`) and in `/blog/rss.xml`; `llms.txt` lists them. With nothing published there is no Blog link, `/blog` is a 404 and the feed is off, so browser specs use the fixture at `/e2e/blog`.
 - **Redaction fonts** (`public/fonts/redaction`) are licensed to the taraxvoid domain only: never copy them into voidsite or any other repo.
 
 ## Layout

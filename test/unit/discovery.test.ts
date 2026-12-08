@@ -147,22 +147,37 @@ describe('llmsTxt', () => {
         expect(body).not.toContain('example.net')
     })
 
-    test('lists posts only on the canonical context', () => {
-        const opts = { contactEmail: 'hello@example.com' }
-        expect(
-            llmsTxt({
-                ...opts,
-                context: net,
-                origin: 'https://example.net',
-            }),
-        ).toContain('[Posts](https://example.net/posts)')
+    test('lists blog entries as markdown, only on the canonical context', () => {
+        const opts = {
+            contactEmail: 'hello@example.com',
+            posts: [{ slug: 'pin', title: 'Pin', summary: 'Pins actions.' }],
+        }
+        const canonical = llmsTxt({
+            ...opts,
+            context: net,
+            origin: 'https://example.net',
+        })
+        expect(canonical).toContain(
+            '## Blog\n\n- [Pin](https://example.net/blog/pin.md): Pins actions.',
+        )
+        expect(canonical).toContain('https://example.net/blog/rss.xml')
         expect(
             llmsTxt({
                 ...opts,
                 context: org,
                 origin: 'https://example.org',
             }),
-        ).not.toContain('/posts')
+        ).not.toContain('/blog')
+    })
+
+    test('says nothing about a blog with nothing published', () => {
+        const body = llmsTxt({
+            contactEmail: 'hello@example.com',
+            context: net,
+            origin: 'https://example.net',
+        })
+        expect(body).not.toContain('Blog')
+        expect(body).not.toContain('/posts')
     })
 })
 

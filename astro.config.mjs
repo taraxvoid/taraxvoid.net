@@ -18,6 +18,9 @@ export default defineConfig({
     // URLs the old taraxvoid.net site published (#32), so old links and
     // search-console sitemap registrations keep landing somewhere.
     redirects: {
+        // The starter's blog lived at /posts.
+        '/posts': { status: 301, destination: '/blog' },
+        '/posts/[slug]': { status: 301, destination: '/blog/[slug]' },
         '/activities': { status: 301, destination: '/' },
         '/sitemap-index.xml': { status: 301, destination: '/sitemap.xml' },
     },

@@ -47,7 +47,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint)
                 <ul class="home-latest">
                     {latest.map((post) => (
                         <li>
-                            <a href={`/posts/${post.id}`}>{post.data.title}</a>
+                            <a href={`/blog/${post.id}`}>{post.data.title}</a>
                             {post.data.publishedAt && (
                                 <time
                                     class="mono"
