@@ -161,3 +161,18 @@ test.describe('motion preferences', () => {
         })
     })
 })
+
+test.describe('old taraxvoid.net URLs', () => {
+    for (const [from, to] of [
+        ['/activities', '/'],
+        ['/sitemap-index.xml', '/sitemap.xml'],
+    ]) {
+        test(`${from} redirects permanently to ${to}`, async ({ request }) => {
+            const res = await request.get(from, { maxRedirects: 0 })
+            expect(res.status()).toBe(301)
+            expect(new URL(res.headers().location, 'http://x').pathname).toBe(
+                to,
+            )
+        })
+    }
+})

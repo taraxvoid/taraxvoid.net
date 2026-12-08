@@ -11,6 +11,12 @@ import { siteConfig } from './src/site.config.ts'
 export default defineConfig({
     output: 'server',
     adapter: cloudflare(),
+    // URLs the old taraxvoid.net site published (#32), so old links and
+    // search-console sitemap registrations keep landing somewhere.
+    redirects: {
+        '/activities': { status: 301, destination: '/' },
+        '/sitemap-index.xml': { status: 301, destination: '/sitemap.xml' },
+    },
     image: {
         layout: 'constrained',
         responsiveStyles: true,
