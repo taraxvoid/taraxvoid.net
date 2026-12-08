@@ -5,6 +5,47 @@
    tier; the numbered cuts get progressively more bit-crushed.
    Display is fallback, not swap: a cached font lands inside the 100ms block window,
    so navigating between pages no longer flashes the fallback face. */
+/* Spectral (body) and Courier Prime (mono), self-hosted (Latin subset from
+   @fontsource, SIL OFL, licenses alongside the files) so no request leaves
+   the origin for fonts. */
+@font-face {
+    font-family: "Spectral";
+    font-weight: 400;
+    font-style: normal;
+    font-display: fallback;
+    src: url("/fonts/spectral/spectral-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Spectral";
+    font-weight: 600;
+    font-style: normal;
+    font-display: fallback;
+    src: url("/fonts/spectral/spectral-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Spectral";
+    font-weight: 700;
+    font-style: normal;
+    font-display: fallback;
+    src: url("/fonts/spectral/spectral-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Courier Prime";
+    font-weight: 400;
+    font-style: normal;
+    font-display: fallback;
+    src: url("/fonts/courier-prime/courier-prime-latin-400-normal.woff2")
+        format("woff2");
+}
+@font-face {
+    font-family: "Courier Prime";
+    font-weight: 700;
+    font-style: normal;
+    font-display: fallback;
+    src: url("/fonts/courier-prime/courier-prime-latin-700-normal.woff2")
+        format("woff2");
+}
+
 @font-face {
     font-family: "Redaction";
     font-weight: 400;
@@ -154,6 +195,25 @@
 
 :root {
     color-scheme: light dark;
+}
+
+/* Off-screen until focused, then pinned top-left above the sheet. */
+.skip-link {
+    position: absolute;
+    left: 0.5rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-verified);
+    color: var(--color-on-verified);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+}
+.skip-link:focus {
+    top: 0.5rem;
+}
+main:focus {
+    outline: none;
 }
 
 :root[data-theme="light"] {

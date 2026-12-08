@@ -1,8 +1,16 @@
 ---
 const rev = __GIT_REV__
+const sha = __GIT_SHA__
+// No git context at build time leaves sha empty: show the rev without a link.
+const commitUrl = sha
+    ? `https://github.com/taraxvoid/taraxvoid.net/commit/${sha}`
+    : undefined
 ---
 
 <footer class="mt-6 flex flex-col items-center gap-1.5 border-t border-ink pt-6">
-    <div class="font-mono text-xs" style="color: var(--color-secondary);">taraxvoid.net, rev {rev}</div>
+    <div class="font-mono text-xs" style="color: var(--color-secondary);">
+        taraxvoid.net, rev
+        {commitUrl ? <a href={commitUrl} target="_blank" rel="noopener noreferrer">{rev}</a> : rev}
+    </div>
     <div class="font-mono text-[10px] tracking-[2px]" style="color: var(--color-paper-line);">end of file</div>
 </footer>
