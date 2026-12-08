@@ -1,7 +1,20 @@
 import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
 import { expect, paths, test } from './fixtures'
 
 // Full default rule set (WCAG A/AA plus best practices).
+
+// Axe must not sample colors halfway through a fade. A transition that is
+// replaced before it ends rejects, which is as good as finished.
+const settled = (page: Page) =>
+    page.evaluate(() =>
+        Promise.allSettled(
+            document
+                .getAnimations()
+                .filter((a) => a instanceof CSSTransition)
+                .map((a) => a.finished),
+        ),
+    )
 
 for (const scheme of ['light', 'dark'] as const) {
     test.describe(`${scheme} scheme`, () => {
@@ -32,15 +45,7 @@ test.describe('interactive states', () => {
     }) => {
         await page.goto('/privacy')
         await page.getByRole('radio', { name: 'Dark', exact: true }).check()
-        // Axe must not sample the colors halfway through the toggle's fade.
-        await page.evaluate(() =>
-            Promise.all(
-                document
-                    .getAnimations()
-                    .filter((a) => a instanceof CSSTransition)
-                    .map((a) => a.finished),
-            ),
-        )
+        await settled(page)
         const { violations } = await new AxeBuilder({ page }).analyze()
         expect(violations.map((v) => v.id)).toEqual([])
     })
@@ -56,7 +61,14 @@ test.describe('interactive states', () => {
         await expect(
             page.getByRole('region', { name: 'Analytics cookies' }),
         ).toBeVisible()
-        const { violations } = await new AxeBuilder({ page }).analyze()
-        expect(violations.map((v) => v.id)).toEqual([])
+        // The click scrolled to the footer, so the header is condensing, and
+        // may not have started yet: retry until its fade is over.
+        await expect
+            .poll(async () => {
+                await settled(page)
+                const { violations } = await new AxeBuilder({ page }).analyze()
+                return violations.map((v) => v.id)
+            })
+            .toEqual([])
     })
 })
