@@ -196,9 +196,15 @@ test('focusing a header control while condensed does not scroll the page', async
     await openTall(page)
     await scrollTo(page, 900)
     await expect(header(page)).toHaveAttribute('data-condensed', '')
+    // Condensing can settle a pixel off 900 (seen on Linux CI), so wait it
+    // out and compare against where focusing starts from.
+    await page.evaluate(() =>
+        Promise.all(document.getAnimations().map((a) => a.finished)),
+    )
+    const before = await page.evaluate(() => window.scrollY)
     await brand(page).focus()
     await page.getByRole('radio', { name: 'Dark', exact: true }).focus()
-    expect(await page.evaluate(() => window.scrollY)).toBe(900)
+    expect(await page.evaluate(() => window.scrollY)).toBe(before)
     await expect(header(page)).toHaveAttribute('data-condensed', '')
 })
 
