@@ -75,6 +75,20 @@ describe('portableTextToHtml', () => {
         )
     })
 
+    test('treats an unknown style or mark as plain text', () => {
+        expect(
+            portableTextToHtml([
+                {
+                    _type: 'block',
+                    style: 'constructor',
+                    children: [
+                        { _type: 'span', text: 'x', marks: ['toString'] },
+                    ],
+                },
+            ]),
+        ).toBe('<p>x</p>')
+    })
+
     test('drops script URLs', () => {
         const html = portableTextToHtml([
             {
@@ -115,7 +129,7 @@ describe('rssXml', () => {
         title: 'Blog',
         description: 'Notes',
         origin: 'https://example.com',
-        items: [{ entry: entry(), html: '<p>Body ]]> here</p>' }],
+        entries: [entry({ content: [block('Body ]]> here')] })],
     })
 
     test('links each item and carries the whole content', () => {
@@ -130,6 +144,14 @@ describe('rssXml', () => {
     })
 
     test('cannot be broken out of its CDATA section', () => {
-        expect(xml).toContain('Body ]]]]><![CDATA[> here')
+        const raw = rssXml({
+            title: 'Blog',
+            description: 'Notes',
+            origin: 'https://example.com',
+            entries: [entry({ run: 'echo ]]>' })],
+        })
+        // The text is escaped, so only the closing marker ends the section.
+        expect(xml).toContain('<p>Body ]]&gt; here</p>')
+        expect(raw).not.toContain('echo ]]>')
     })
 })

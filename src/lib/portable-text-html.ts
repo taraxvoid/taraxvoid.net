@@ -34,6 +34,10 @@ export const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ESCAPES[c])
 const safeUrl = (url: string | undefined) =>
     url && /^(https?:|mailto:|\/|#)/i.test(url) ? url : undefined
 
+// Own keys only: a style or mark named "constructor" is not a tag.
+const lookup = (table: Record<string, string>, key: string) =>
+    Object.hasOwn(table, key) ? table[key] : undefined
+
 const DECORATORS: Record<string, string> = {
     strong: 'strong',
     em: 'em',
@@ -58,7 +62,7 @@ function inline(block: Block): string {
         .map((span) => {
             let out = escapeHtml(span.text ?? '').replaceAll('\n', '<br>')
             for (const mark of span.marks ?? []) {
-                const tag = DECORATORS[mark]
+                const tag = lookup(DECORATORS, mark)
                 if (tag) out = `<${tag}>${out}</${tag}>`
                 const def = block.markDefs?.find((d) => d._key === mark)
                 const href = safeUrl(def?.href)
@@ -101,7 +105,7 @@ export function portableTextToHtml(blocks: readonly unknown[]): string {
         }
         flush()
         if (block._type === 'block') {
-            const tag = STYLES[block.style ?? ''] ?? 'p'
+            const tag = lookup(STYLES, block.style ?? '') ?? 'p'
             parts.push(`<${tag}>${inline(block)}</${tag}>`)
         } else if (block._type === 'code') {
             parts.push(

@@ -1,6 +1,6 @@
 /** The blog as markdown and RSS (#32, slice 5), for agents and feed readers. */
 import { type BlogEntry, isoDay } from './blog'
-import { escapeHtml } from './portable-text-html'
+import { escapeHtml, portableTextToHtml } from './portable-text-html'
 
 // A fence longer than any run of backticks inside it.
 const fenced = (code: string, lang: string) => {
@@ -43,12 +43,12 @@ export interface RssOptions {
     title: string
     description: string
     origin: string
-    items: { entry: BlogEntry; html: string }[]
+    entries: BlogEntry[]
 }
 
 /** RSS 2.0 with each entry's full content. */
-export function rssXml({ title, description, origin, items }: RssOptions) {
-    const item = ({ entry, html }: RssOptions['items'][number]) => {
+export function rssXml({ title, description, origin, entries }: RssOptions) {
+    const item = (entry: BlogEntry) => {
         const url = escapeHtml(`${origin}/blog/${entry.slug}`)
         const run = entry.run
             ? `<pre><code>${escapeHtml(entry.run)}</code></pre>\n`
@@ -61,7 +61,7 @@ export function rssXml({ title, description, origin, items }: RssOptions) {
             entry.published &&
                 `      <pubDate>${entry.published.toUTCString()}</pubDate>`,
             `      <description>${escapeHtml(entry.summary)}</description>`,
-            `      <content:encoded>${cdata(run + html)}</content:encoded>`,
+            `      <content:encoded>${cdata(run + portableTextToHtml(entry.content))}</content:encoded>`,
             '    </item>',
         ]
             .filter(Boolean)
@@ -76,7 +76,7 @@ export function rssXml({ title, description, origin, items }: RssOptions) {
         `    <description>${escapeHtml(description)}</description>`,
         '    <language>en</language>',
         `    <atom:link href="${escapeHtml(`${origin}/blog/rss.xml`)}" rel="self" type="application/rss+xml" />`,
-        ...items.map(item),
+        ...entries.map(item),
         '  </channel>',
         '</rss>',
         '',
