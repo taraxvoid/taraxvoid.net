@@ -1,41 +1,103 @@
 {
-    "$schema": "./node_modules/wrangler/config-schema.json",
-    "name": "taraxvoid-net",
-    "compatibility_date": "2026-09-01",
-    "assets": {
-        "directory": "./dist",
-        "binding": "ASSETS"
-    },
-    "vars": {
-        "TURNSTILE_HOSTNAMES": "taraxvoid.net",
-        "CONTACT_FROM": "contact@taraxvoid.net",
-        "CONTACT_TO": "void@taraxvoid.net"
-        // void@ is routed to me on cloudflare's end (avoiding putting my personal email in this potentially public config)
-    },
-    "send_email": [
-        {
-            // Free tier: only delivers to verified Email Routing destinations.
-            "name": "EMAIL",
-            "allowed_sender_addresses": ["contact@taraxvoid.net"]
-        }
-    ],
-    "kv_namespaces": [
-        {
-            "binding": "RATE_LIMIT",
-            "id": "d036d28305cc4859869f183e109c4aa9"
-        }
-    ],
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "taraxvoid",
+    "main": "./src/worker.ts",
+    "compatibility_date": "2026-02-24",
     "observability": {
         "enabled": true
     },
-    "routes": [
+    "compatibility_flags": ["nodejs_compat"],
+    "preview_urls": true,
+    // Emdash refuses production setup without its public origin, and derives
+    // the passkey relying-party id from it. Set it to the production URL.
+    "vars": {
+        "EMDASH_SITE_URL": "https://taraxvoid.com",
+        // Contact and newsletter forms (siteConfig.contact/newsletter).
+        // Secrets (wrangler secret put): TURNSTILE_SECRET, and
+        // NEWSLETTER_API_KEY for the newsletter provider.
+        // TURNSTILE_HOSTNAMES is comma-separated; empty refuses every
+        // submission.
+        "TURNSTILE_HOSTNAMES": "taraxvoid.com,taraxvoid.net,taraxvoid.dev"
+    },
+    // Cloudflare Email Sending, from siteConfig.mailFrom: Emdash's sign-in
+    // links and invites, and contact-form messages. Onboard the sender
+    // domain first (see README).
+    "send_email": [{ "name": "EMAIL" }],
+    // Form rate limits (hashed IP, 1 hour TTL). Provisioned on deploy.
+    "kv_namespaces": [
         {
-            "pattern": "taraxvoid.net",
-            "custom_domain": true
-        },
-        {
-            "pattern": "taraxvoid.com",
-            "custom_domain": true
+            "binding": "RATE_LIMIT",
+            // Reused from the old taraxvoid.com worker.
+            "id": "6690b256f8c74fc6b8cf76bbecd78006"
         }
-    ]
+    ],
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "taraxvoid-com",
+            // Reused from the old taraxvoid.com worker (no posts in it yet).
+            "database_id": "601b22f3-607d-41df-ac58-506e2c41ffe7"
+        }
+    ],
+    "r2_buckets": [
+        {
+            "binding": "MEDIA",
+            "bucket_name": "taraxvoid-com-media"
+        }
+    ],
+    // Worker Previews (`wrangler preview`, needs Wrangler >= 4.135). Previews do
+    // not inherit production settings, so point them at separate resources: a PR
+    // preview must never write to production content. Create these once
+    // (see README). Cron triggers and routes
+    // stay top-level only; they do not apply to previews.
+    "previews": {
+        // Reused from the old taraxvoid.com worker's previews. SESSION is the
+        // Astro adapter's session store; production gets it provisioned on
+        // deploy.
+        "kv_namespaces": [
+            {
+                "binding": "SESSION",
+                "id": "466e5adbf39e4f628dbfdd309e348b2e"
+            },
+            {
+                "binding": "RATE_LIMIT",
+                "id": "dbda18650579482a8303c6082364198c"
+            }
+        ],
+        // No Turnstile hostnames: the contact form refuses to send from
+        // previews.
+        "vars": {
+            "TURNSTILE_HOSTNAMES": ""
+        },
+        // So preview editors can get sign-in links.
+        "send_email": [{ "name": "EMAIL" }],
+        "d1_databases": [
+            {
+                "binding": "DB",
+                "database_name": "taraxvoid-com-preview",
+                "database_id": "3cfa3b71-5130-41c6-a9f0-2387ea0a99a7"
+            }
+        ],
+        "r2_buckets": [
+            {
+                "binding": "MEDIA",
+                "bucket_name": "taraxvoid-com-media-preview"
+            }
+        ]
+    },
+    // Production hosts. Not live until cutover (#32): taraxvoid.com and
+    // taraxvoid.net are still Custom Domains of the old taraxvoid-net worker,
+    // so move them in the dashboard first or this deploy fails. .net and
+    // .dev 301 to .com in src/middleware.ts.
+    "routes": [
+        { "pattern": "taraxvoid.com", "custom_domain": true },
+        { "pattern": "taraxvoid.net", "custom_domain": true },
+        { "pattern": "taraxvoid.dev", "custom_domain": true }
+    ],
+    // Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
+    // "worker_loaders": [{ "binding": "LOADER" }],
+    // General maintenance cron trigger
+    "triggers": {
+        "crons": ["* * * * *"]
+    }
 }

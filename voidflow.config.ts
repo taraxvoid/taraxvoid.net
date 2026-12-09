@@ -1,6 +1,7 @@
 // voidflow settings for this repo; `kind` picks the defaults: https://github.com/taraxvoid/voidflow/blob/main/docs/config.md
-
-import type { VoidflowConfig } from '@taraxvoid/voidflow/config'
+// Read by the voidflow drift workflow (it runs its own voidflow). Untyped
+// because the template pins an older @taraxvoid/voidflow without the
+// `/config` export.
 
 export default {
     kind: 'site',
@@ -10,4 +11,4 @@ export default {
         enable: ['ai-scan'],
         disable: ['auto-merge', 'update-branch', 'delete-branch-on-merge'],
     },
-} satisfies VoidflowConfig
+}

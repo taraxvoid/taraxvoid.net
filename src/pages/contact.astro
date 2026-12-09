@@ -1,0 +1,46 @@
+---
+import ContactForm from '../components/ContactForm.astro'
+import DossierRow from '../components/dossier/DossierRow.astro'
+import SectionHeading from '../components/dossier/SectionHeading.astro'
+import { resume } from '../data/resume'
+import Base from '../layouts/Base.astro'
+import { siteConfig } from '../site.config'
+
+// Optional page: enabled with siteConfig.contact.enabled.
+if (!siteConfig.contact.enabled) return Astro.rewrite('/404')
+
+const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
+---
+
+<Base
+    title="Contact"
+    description={`Contact ${siteConfig.name}: send a message or email ${siteConfig.contactEmail}.`}
+    canonical={canonical}
+>
+    <article class="contact">
+        <h1>Contact</h1>
+        <div class="contact-details">
+            <DossierRow label="Email">
+                <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
+            </DossierRow>
+            <DossierRow label="GitHub">
+                <a href="https://github.com/taraxvoid">taraxvoid</a>
+            </DossierRow>
+            <DossierRow label="Based">{resume.location}</DossierRow>
+        </div>
+
+        <section aria-labelledby="send">
+            <SectionHeading id="send">Send a message</SectionHeading>
+            <p class="contact-lede">
+                The form reaches the same inbox as email. Leave your address
+                so I can write back.
+            </p>
+            <ContactForm />
+        </section>
+
+        <p class="contact-note">
+            Messages go to my inbox and nowhere else. The form uses Cloudflare
+            Turnstile to keep bots out; see <a href="/privacy">Privacy</a>.
+        </p>
+    </article>
+</Base>

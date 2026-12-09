@@ -1,52 +1,67 @@
 ---
-import ContactForm from '../components/ContactForm.astro'
-import DossierRow from '../components/DossierRow.astro'
-import Footer from '../components/Footer.astro'
-import Masthead from '../components/Masthead.astro'
-import Pitch from '../components/Pitch.astro'
-import ProjectSections from '../components/ProjectSections.astro'
-import SectionHeading from '../components/SectionHeading.astro'
-import Layout from '../layouts/Layout.astro'
+import { getEmDashCollection } from 'emdash'
+import DossierRow from '../components/dossier/DossierRow.astro'
+import Pitch from '../components/dossier/Pitch.astro'
+import ProjectSections from '../components/dossier/ProjectSections.astro'
+import SectionHeading from '../components/dossier/SectionHeading.astro'
+import Base from '../layouts/Base.astro'
+import { siteConfig } from '../site.config'
+
+// The dossier home (#32, slice 2). Latest entries show only once one is
+// published; until then the home page says nothing about a blog.
+const { entries: latest, cacheHint } = await getEmDashCollection('posts', {
+    orderBy: { published_at: 'desc' },
+    limit: 3,
+})
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint)
 ---
 
-<Layout
-    title="Tara \X/ Void | Platform, DevEx & Security Engineer"
+<Base
+    title={`${siteConfig.name} | Platform, DevEx & Security Engineer`}
     description="Platform, DevEx and security engineer in Omaha: CI/CD, supply-chain security and guardrails for coding agents."
 >
-    <div class="min-h-screen bg-desk p-3 sm:p-14">
-        <div
-            class="sheet mx-auto max-w-[900px] px-4 py-5 sm:px-14"
-        >
-            <Masthead />
-
-            <main id="main" tabindex="-1">
-                <h1 class="sr-only">Tara \X/ Void</h1>
-                <div class="mx-auto flex max-w-[620px] flex-col gap-3.5 pb-9 pt-1 sm:pb-10 sm:pt-2">
-                    <SectionHeading rule={false}>Summary</SectionHeading>
-                    <DossierRow label="Role" emphasis>
-                        <span class="font-redaction-35 text-[15px] tracking-wide">Platform Engineer</span>
-                    </DossierRow>
-
-                    <DossierRow label="Specialty" emphasis>
-                        <span class="font-redaction-35 text-[15px] tracking-wide">Developer Experience &amp; Security</span>
-                    </DossierRow>
-
-                    <DossierRow label="Pronouns" emphasis>
-                        <p
-                            class="font-redaction-35 text-[17px] tracking-wide decoration-solid text-[var(--color-verified)]"
-                        >
-                            xe/xem or she/her
-                        </p>
-                    </DossierRow>
-
-                    <Pitch />
-                    <ContactForm />
-                </div>
-
-                <ProjectSections />
-            </main>
-
-            <Footer />
-        </div>
+    <h1 class="visually-hidden">{siteConfig.name}</h1>
+    <div class="home-summary">
+        <SectionHeading rule={false}>Summary</SectionHeading>
+        <DossierRow label="Role" emphasis>
+            <span class="redaction-35">Platform Engineer</span>
+        </DossierRow>
+        <DossierRow label="Specialty" emphasis>
+            <span class="redaction-35">Developer Experience &amp; Security</span>
+        </DossierRow>
+        <DossierRow label="Pronouns" emphasis>
+            <span class="redaction-35 home-pronouns">xe/xem or she/her</span>
+        </DossierRow>
+        <Pitch />
+        <p class="home-contact">
+            <a href="/contact">Get in touch</a> or read the <a href="/resume">resume</a>.
+        </p>
     </div>
-</Layout>
+
+    <ProjectSections />
+
+    {
+        latest.length > 0 && (
+            <section aria-labelledby="latest">
+                <SectionHeading id="latest">Latest</SectionHeading>
+                <ul class="home-latest">
+                    {latest.map((post) => (
+                        <li>
+                            <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                            {post.data.publishedAt && (
+                                <time
+                                    class="mono"
+                                    datetime={post.data.publishedAt.toISOString()}
+                                >
+                                    {post.data.publishedAt
+                                        .toISOString()
+                                        .slice(0, 10)}
+                                </time>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        )
+    }
+</Base>

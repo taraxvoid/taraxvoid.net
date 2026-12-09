@@ -1,0 +1,52 @@
+---
+import { type BlogEntry, isoDay } from '../../lib/blog'
+import RunBlock from './RunBlock.astro'
+
+// One entry. The body is slotted so the page can render it with Emdash.
+interface Props {
+    entry: BlogEntry
+    /** Emdash inline-editing attributes. */
+    edit?: { title?: object; summary?: object }
+}
+
+const { entry, edit = {} } = Astro.props
+const day = entry.published && isoDay(entry.published)
+const updated = entry.updated && isoDay(entry.updated)
+---
+
+<article class="blog blog-article">
+    <p class="blog-meta mono">
+        <a href="/blog">Blog</a>
+        <span class="stamp">{entry.kind}</span>
+        {
+            entry.published && (
+                <time datetime={entry.published.toISOString()}>{day}</time>
+            )
+        }
+        {updated && day && updated > day && <span>updated {updated}</span>}
+    </p>
+    <h1 {...edit.title}>{entry.title}</h1>
+    {
+        entry.summary && (
+            <p class="blog-summary" {...edit.summary}>
+                {entry.summary}
+            </p>
+        )
+    }
+    {entry.run && <RunBlock run={entry.run} lang={entry.runLang} />}
+    <div class="blog-body"><slot /></div>
+    {
+        entry.tags.length > 0 && (
+            <ul class="blog-tags mono" aria-label="Tags">
+                {entry.tags.map((t) => (
+                    <li>
+                        <a href={`/tag/${t.slug}`}>{t.label}</a>
+                    </li>
+                ))}
+            </ul>
+        )
+    }
+    <p class="blog-source mono">
+        <a href={`/blog/${entry.slug}.md`}>This entry as markdown</a>
+    </p>
+</article>

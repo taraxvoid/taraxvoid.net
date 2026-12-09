@@ -5,10 +5,12 @@
  * follows `prefers-color-scheme` on its own (and keeps doing so with JS off).
  * An explicit choice sets `data-theme` on <html> and is kept in localStorage.
  *
- * The blocking script in HeadMeta.astro repeats the read/apply steps inline
- * so the theme is set before first paint. Keep the two in sync; e2e tests
- * cover the inline copy.
+ * `themeInitScript` repeats the read/apply steps as the blocking script
+ * HeadMeta.astro inlines, so the theme is set before first paint. Keep the
+ * two in sync.
  */
+
+import { scriptLiteral } from './script-literal'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'
@@ -68,7 +70,7 @@ export function resolveTheme(
     return preference
 }
 
-// Browser chrome colors. Keep in sync with --color-desk (the body background) in src/styles/global.css.
+// Browser chrome colors. Keep in sync with --bg in src/styles/global.css.
 export const THEME_COLORS: Record<ResolvedTheme, string> = {
     light: '#dcdad4',
     dark: '#2b2935',
@@ -81,4 +83,9 @@ export function themeColorFor(
     metaScheme: ResolvedTheme,
 ): string {
     return THEME_COLORS[preference === 'system' ? metaScheme : preference]
+}
+
+/** The blocking script for <head>, as text so the page's CSP can hash it. */
+export function themeInitScript(): string {
+    return `try{var t=localStorage.getItem(${scriptLiteral(THEME_STORAGE_KEY)});if(t==="light"||t==="dark"){document.documentElement.setAttribute("${THEME_ATTRIBUTE}",t);document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",${scriptLiteral(THEME_COLORS)}[t])})}}catch(e){}`
 }

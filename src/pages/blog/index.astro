@@ -1,0 +1,20 @@
+---
+import BlogList from '../../components/blog/BlogList.astro'
+import Base from '../../layouts/Base.astro'
+import { parseKind } from '../../lib/blog'
+import { allEntries } from '../../lib/blog-data'
+
+const { entries, cacheHint } = await allEntries()
+// No blog until there is something in it (#32).
+if (entries.length === 0) return Astro.rewrite('/404')
+if (Astro.cache?.enabled && cacheHint) Astro.cache.set(cacheHint)
+
+const kind = parseKind(Astro.url.searchParams.get('kind'))
+---
+
+<Base
+    title="Blog"
+    description="Short snippets and lessons learned on CI/CD, supply-chain security and coding agents."
+>
+    <BlogList entries={entries} kind={kind} />
+</Base>

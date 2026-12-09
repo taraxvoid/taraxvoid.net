@@ -1,0 +1,65 @@
+---
+import StatusReport from '../components/StatusReport.astro'
+import Base from '../layouts/Base.astro'
+import { fetchStatus } from '../lib/status'
+import { siteConfig } from '../site.config'
+
+const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
+const status = await fetchStatus(siteConfig.statusUrl)
+---
+
+
+<Base
+    title="Status"
+    description="Live delivery (DORA), supply-chain and uptime metrics for the sites and pipelines I run, failures included."
+    canonical={canonical}
+>
+    <h1>Status</h1>
+    <p style="max-width: var(--measure)">
+        How the sites and pipelines I run are actually doing: what shipped, how
+        often it failed, how fast it recovered, and whether the sites are up.
+        Failures are counted, not filtered. The numbers come from{' '}
+        <a href="https://github.com/taraxvoid/voidlight">voidlight</a>, a small
+        Cloudflare Worker that reads GitHub Actions and probes each site.
+    </p>
+
+    <StatusReport status={status} />
+
+    <section class="section" aria-labelledby="definitions" style="max-width: var(--measure)">
+        <h2 id="definitions">How it's measured</h2>
+        <dl class="skills">
+            <dt>Deploys</dt>
+            <dd>
+                Green pipeline runs for changes pushed to a repository's default
+                branch.
+            </dd>
+            <dt>Lead time</dt>
+            <dd>
+                From a pull request being opened to its deploy finishing green.
+                DORA starts the clock at the commit; PR-opened is the closest
+                point GitHub reports reliably, and the slower of the two.
+            </dd>
+            <dt>Change failure rate</dt>
+            <dd>
+                Failed default-branch pipeline runs out of all that finished.
+                Cancelled and skipped runs count neither way.
+            </dd>
+            <dt>Time to restore</dt>
+            <dd>
+                From the default branch going red to the next green run. A
+                pipeline still red is shown as red, not averaged in.
+            </dd>
+            <dt>Uptime</dt>
+            <dd>
+                Share of 5-minute checks answered below HTTP 400. Redirects are
+                recorded, never followed.
+            </dd>
+        </dl>
+        <p>
+            Full definitions, and the tests that pin them, are in the{' '}
+            <a href="https://github.com/taraxvoid/voidlight#metrics"
+                >voidlight README</a
+            >.
+        </p>
+    </section>
+</Base>

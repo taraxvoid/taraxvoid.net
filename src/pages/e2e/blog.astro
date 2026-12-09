@@ -1,0 +1,47 @@
+---
+import BlogArticle from '../../components/blog/BlogArticle.astro'
+import BlogList from '../../components/blog/BlogList.astro'
+import Base from '../../layouts/Base.astro'
+import { parseKind, toBlogEntry } from '../../lib/blog'
+
+// Test fixture for test/e2e/blog.spec.ts: the blog's index and one entry with
+// made-up content, since the e2e database has nothing published. Only in
+// builds with PUBLIC_E2E_FIXTURES=1 (build:e2e).
+if (import.meta.env.PUBLIC_E2E_FIXTURES !== '1') return Astro.rewrite('/404')
+
+const entries = [
+    toBlogEntry({
+        id: 'sample-snippet',
+        data: {
+            title: 'A sample snippet with a long command',
+            kind: 'snippet',
+            summary: 'Lists the ten largest files, to find what to clean up.',
+            run: 'fd --type file --size +10m . | xargs du -h | sort -hr | head -n 10',
+            publishedAt: new Date('2026-12-07T12:00:00Z'),
+            terms: { tag: [{ slug: 'shell', label: 'Shell' }] },
+        },
+    }),
+    toBlogEntry({
+        id: 'sample-post',
+        data: {
+            title: 'A sample post',
+            summary: 'What a lesson-learned entry looks like.',
+            publishedAt: new Date('2026-11-02T12:00:00Z'),
+        },
+    }),
+]
+const view = Astro.url.searchParams.get('view')
+const kind = parseKind(Astro.url.searchParams.get('kind'))
+---
+
+<Base title="Blog fixture">
+    {
+        view === 'entry' ? (
+            <BlogArticle entry={entries[0]}>
+                <p>A paragraph of context about the command.</p>
+            </BlogArticle>
+        ) : (
+            <BlogList entries={entries} kind={kind} />
+        )
+    }
+</Base>

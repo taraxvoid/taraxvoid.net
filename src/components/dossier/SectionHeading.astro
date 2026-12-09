@@ -1,0 +1,14 @@
+---
+interface Props {
+    /** Set on the h2 so a section can name itself with aria-labelledby. */
+    id?: string
+    /** Drop the solid top rule when something above already draws one. */
+    rule?: boolean
+}
+
+const { id, rule = true } = Astro.props
+---
+
+<div class="section-heading" data-rule={rule ? undefined : 'false'}>
+    <h2 id={id}><slot /></h2>
+</div>

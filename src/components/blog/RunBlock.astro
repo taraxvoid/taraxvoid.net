@@ -1,0 +1,42 @@
+---
+// The thing to run: selectable without JS, with a Copy button when there is a
+// clipboard to copy to.
+interface Props {
+    run: string
+    lang: string
+}
+
+const { run, lang } = Astro.props
+---
+
+<div class="run" data-run>
+    <pre tabindex="0"><code class={`language-${lang}`}>{run}</code></pre>
+    <button type="button" class="run-copy" hidden>Copy</button>
+    <span class="visually-hidden" role="status"></span>
+</div>
+
+<script>
+    for (const block of document.querySelectorAll<HTMLElement>('[data-run]')) {
+        const button = block.querySelector('button')
+        const code = block.querySelector('code')
+        const status = block.querySelector('[role="status"]')
+        if (!button || !code || !status || !navigator.clipboard) continue
+        button.hidden = false
+        let reset: ReturnType<typeof setTimeout> | undefined
+        button.addEventListener('click', async () => {
+            let message = 'Copied'
+            try {
+                await navigator.clipboard.writeText(code.textContent ?? '')
+            } catch {
+                message = 'Select it'
+            }
+            button.textContent = message
+            status.textContent = message
+            clearTimeout(reset)
+            reset = setTimeout(() => {
+                button.textContent = 'Copy'
+                status.textContent = ''
+            }, 1600)
+        })
+    }
+</script>

@@ -1,0 +1,11 @@
+---
+import { contextAnalytics } from '../lib/analytics'
+import { posthogSnippet } from '../lib/posthog-snippet'
+
+const { posthog } = contextAnalytics(Astro.locals.context)
+---
+
+{/* Cookieless: nothing is stored on the visitor's device. Renders nothing
+    unless PUBLIC_POSTHOG_PROJECT_TOKEN was set at build time and the
+    request's context allows PostHog. */}
+{posthog && posthogSnippet && <script is:inline set:html={posthogSnippet} />}

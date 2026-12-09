@@ -1,13 +1,13 @@
-# Script and style CSP rules are a <meta> tag per page (astro.config.mjs,
-# security.csp). Only frame-ancestors has to come from a header.
+# Static assets only: on Workers, rendered pages get the same set from
+# src/lib/security-headers.ts (via src/middleware.ts). Keep the two in step.
 /*
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
+  X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'self'
 /
   Link: </resume.md>; rel="alternate"; type="text/markdown", </resume.json>; rel="alternate"; type="application/json", </llms.txt>; rel="describedby"; type="text/plain"
 /resume.md

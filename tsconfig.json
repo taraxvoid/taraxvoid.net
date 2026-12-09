@@ -1,8 +1,12 @@
 {
     "extends": "astro/tsconfigs/strict",
-    "include": [".astro/types.d.ts", "**/*"],
-    "exclude": ["dist"],
     "compilerOptions": {
-        "strictNullChecks": true
-    }
+        "types": ["node"]
+    },
+    "include": [
+        "src",
+        ".astro/types.d.ts",
+        "emdash-env.d.ts",
+        "worker-configuration.d.ts"
+    ]
 }

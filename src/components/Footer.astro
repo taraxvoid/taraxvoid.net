@@ -1,16 +1,47 @@
 ---
-const rev = __GIT_REV__
-const sha = __GIT_SHA__
-// No git context at build time leaves sha empty: show the rev without a link.
-const commitUrl = sha
-    ? `https://github.com/taraxvoid/taraxvoid.net/commit/${sha}`
-    : undefined
+import { contextAnalytics } from '../lib/analytics'
+import { siteConfig } from '../site.config'
+
+const { google: googleEnabled } = contextAnalytics(Astro.locals.context)
+
+const links = [
+    { href: '/privacy', label: 'Privacy' },
+    { href: '/terms', label: 'Terms' },
+    { href: '/accessibility', label: 'Accessibility' },
+    ...(siteConfig.legal.subProcessorsPage
+        ? [{ href: '/sub-processors', label: 'Sub-processors' }]
+        : []),
+    ...(siteConfig.legal.doNotSellPage
+        ? [{ href: '/do-not-sell', label: 'Do not sell or share' }]
+        : []),
+    // Site-specific: voidlight status report (src/pages/status.astro).
+    { href: '/status', label: 'Status' },
+]
+// Site-specific (#30): which commit is live. CI sets GIT_SHA; a local build
+// says 'dev' and gets no link.
+const rev = __BUILD_SHA__
+const commitUrl =
+    rev === 'dev'
+        ? undefined
+        : `https://github.com/taraxvoid/taraxvoid.net/commit/${rev}`
 ---
 
-<footer class="mt-6 flex flex-col items-center gap-1.5 border-t border-ink pt-6">
-    <div class="font-mono text-xs" style="color: var(--color-secondary);">
-        taraxvoid.net, rev
-        {commitUrl ? <a href={commitUrl} target="_blank" rel="noopener noreferrer">{rev}</a> : rev}
+<footer class="site-footer">
+    <div class="footer-inner">
+        <span>&copy; {new Date().getFullYear()} {siteConfig.entity}</span>
+        <nav aria-label="Legal">
+            {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        </nav>
+        {
+            googleEnabled && (
+                <button type="button" class="link-button" data-consent-reopen>
+                    Cookie settings
+                </button>
+            )
+        }
     </div>
-    <div class="font-mono text-[10px] tracking-[2px]" style="color: var(--color-paper-line);">end of file</div>
+    <p class="footer-rev">
+        taraxvoid.com, rev{' '}
+        {commitUrl ? <a href={commitUrl}>{rev}</a> : rev}
+    </p>
 </footer>

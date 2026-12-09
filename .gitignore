@@ -1,94 +1,34 @@
-# source resumes
-/input
+node_modules
+dist
+.astro
+.emdash/migrations.json
+uploads
+data.db
+.wrangler
 
-# Environment secrets and local config
-# i.e. Wrangler / Cloudflare
+# Environment / Wrangler secrets
 .env
 .env.*
-.env.fish
 !.env.example
-.wrangler
-.dev.vars*
-!.dev.vars.example
-worker-configuration.d.ts
+.dev.vars
+.dev.vars.*
 
-# sqlite DB 
-*.db
-*.db-journal
+# Test output
+test-results
+playwright-report
 
-# convention for output blobs
-output/
-
-# Generated types
-.astro/
-worker-configuration.d.ts
-
-# builds / Cloudflare
-.wrangler/
-dist/
-
-# Playwright
-test-results/
-playwright-report/
-blob-report/
-.playwright/
-.last-run.json
-
-# Dependencies
-node_modules/
-
-# Lighthouse CI
-.lighthouseci/
+# Local plans and design notes; the public docs live on the docs site
+docs/
 
 # Editor / bots
 .poolside/
+.clawness/
 .kilo/
 .claude/
+.delta/
 .cursor
 .vscode/
 .idea
 .superpowers
 docs/superpowers
 .playwright-mcp
-
-# OS
-.DS_Store
-
-# Windows
-Thumbs.db
-
-# Logs
-*.log
-npm-debug.log*
-
-# TypeScript
-*.tsbuildinfo
-
-# Diagnostic reports (https://nodejs.org/api/report.html)
-report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
-
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# TypeScript cache
-*.tsbuildinfo
-
-# Vite files
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
-.vite/
-
-.superpowers/
-
-# Clawness: per-machine session state (memory.md and rules/ stay shared)
-.clawness/*
-!.clawness/memory.md
-!.clawness/rules/
-
-# Written by voidflow v1.0.0-next.3: https://www.npmjs.com/package/@taraxvoid/voidflow
-# Set up a repo the same way: npx @taraxvoid/voidflow init --kind site
-.env*
-.unlighthouse/

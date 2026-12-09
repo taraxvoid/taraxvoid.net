@@ -1,0 +1,1068 @@
+/*
+ * Site layer: the taraxvoid dossier look over voidsite's tokens and
+ * components. Loaded after global.css (src/layouts/Base.astro), so the
+ * template stays close to upstream and this file holds the skin.
+ *
+ * Redaction is licensed to the taraxvoid domain only: it stays in this repo
+ * and never goes upstream to voidsite.
+ */
+/* Spectral (body) and Courier Prime (mono), self-hosted from public/fonts
+   (Latin subset from @fontsource, SIL OFL, licenses alongside the files),
+   so no request leaves the origin for fonts. */
+@font-face {
+    font-family: "Spectral";
+    font-weight: 400;
+    font-display: fallback;
+    src: url("/fonts/spectral/spectral-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Spectral";
+    font-weight: 600;
+    font-display: fallback;
+    src: url("/fonts/spectral/spectral-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Spectral";
+    font-weight: 700;
+    font-display: fallback;
+    src: url("/fonts/spectral/spectral-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Courier Prime";
+    font-weight: 400;
+    font-display: fallback;
+    src: url("/fonts/courier-prime/courier-prime-latin-400-normal.woff2")
+        format("woff2");
+}
+@font-face {
+    font-family: "Courier Prime";
+    font-weight: 700;
+    font-display: fallback;
+    src: url("/fonts/courier-prime/courier-prime-latin-700-normal.woff2")
+        format("woff2");
+}
+
+/* Redaction, self-hosted per the McKl webfont license. Regular is the
+   readable cut; the numbered cuts are progressively more bit-crushed.
+   Fallback, not swap: a cached font lands inside the 100ms block window, so
+   navigating between pages does not flash the fallback face. */
+@font-face {
+    font-family: "Redaction";
+    font-weight: 400;
+    font-display: fallback;
+    src: url("/fonts/redaction/Redaction-Regular.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Redaction";
+    font-weight: 700;
+    font-display: fallback;
+    src: url("/fonts/redaction/Redaction-Bold.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Redaction 20";
+    font-weight: 400;
+    font-display: fallback;
+    src: url("/fonts/redaction/Redaction20-Regular.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Redaction 20";
+    font-weight: 700;
+    font-display: fallback;
+    src: url("/fonts/redaction/Redaction20-Bold.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Redaction 35";
+    font-weight: 400;
+    font-display: fallback;
+    src: url("/fonts/redaction/Redaction35-Regular.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Redaction 35";
+    font-weight: 700;
+    font-display: fallback;
+    src: url("/fonts/redaction/Redaction35-Bold.woff2") format("woff2");
+}
+
+/*
+ * Tokens. The dossier palette, then voidsite's names mapped onto it so the
+ * template's components (consent banner, forms, legal pages) follow.
+ * --bg (global.css) is the desk and must match THEME_COLORS in
+ * src/lib/theme.ts. Text pairs are checked against paper for WCAG AA in
+ * both schemes.
+ */
+:root {
+    --font-body: "Spectral", Georgia, "Times New Roman", serif;
+    --font-mono: "Courier Prime", "Courier New", monospace;
+    --font-redaction-20: "Redaction 20", "Courier Prime", monospace;
+    --font-redaction-35: "Redaction 35", "Courier Prime", monospace;
+
+    --paper: light-dark(#f7f7f8, #3a3747);
+    --ink: light-dark(#1c1a22, #f7f6fa);
+    --paper-line: light-dark(#c9c7bf, #6a667c);
+    --secondary: light-dark(#5a5766, #c3c0d0);
+    --verified: light-dark(#6d28d9, #d4c8ff);
+    --verified-hover: light-dark(#5b21b6, #ddd6fe);
+    --on-verified: light-dark(#ffffff, #1c1a22);
+    --redpen: light-dark(#b23a2f, #ff8f80);
+    /* RavenFlight's fixed brand-purple pair: dark for professional work,
+       light for open source. */
+    --bar-pro: #7c3aed;
+    --bar-oss: #c4b5fd;
+    --shadow: light-dark(rgb(15 13 19 / 0.07), rgb(0 0 0 / 0.5));
+
+    --surface: var(--paper);
+    --fg: var(--ink);
+    --muted: var(--secondary);
+    --link: var(--ink);
+    --border: var(--paper-line);
+    --focus: light-dark(#6d28d9, #ffd479);
+}
+
+body {
+    font-family: var(--font-body);
+    padding: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+    body {
+        padding: 3.5rem;
+    }
+}
+
+a:hover {
+    color: var(--verified-hover);
+}
+
+/* The paper sheet every page sits on: dotted grain and a stacked shadow. */
+.sheet {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.25rem 0.75rem;
+    background-color: var(--paper);
+    background-image: radial-gradient(
+        circle,
+        color-mix(in oklab, var(--ink) 4%, transparent) 1px,
+        transparent 1px
+    );
+    background-size: 6px 6px;
+    box-shadow:
+        6px 6px 0 var(--shadow),
+        12px 12px 0 color-mix(in oklab, var(--shadow) 50%, transparent);
+}
+
+@media (min-width: 40rem) {
+    .sheet {
+        padding: 1.25rem 3.5rem;
+    }
+}
+
+.sheet main {
+    max-width: none;
+    padding: 2.25rem 0;
+}
+
+/*
+ * Masthead: SiteHeader restyled, closed off by a rule underneath; the
+ * lockup and the GitHub handle sit left, Resume | Contact and the theme
+ * toggle right. Under 64rem the nav gets its own row of equal buttons.
+ */
+.site-header-bar {
+    background: var(--paper);
+    border-bottom: 2px solid var(--ink);
+}
+
+.site-header nav {
+    max-width: none;
+    gap: 0.75rem 0.5rem;
+    padding: 0.875rem 0.75rem;
+}
+
+.site-header nav .lockup {
+    margin-inline-end: auto;
+}
+
+.site-header nav .spacer {
+    display: none;
+}
+
+.site-header .header-actions {
+    display: contents;
+}
+
+.brand {
+    font-family: var(--font-redaction-20);
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0.025em;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--ink);
+}
+
+.brand:hover {
+    color: var(--ink);
+    opacity: 0.75;
+}
+
+.header-handle {
+    order: 2;
+    flex-basis: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-redaction-20);
+    font-size: 0.9375rem;
+    letter-spacing: 0.025em;
+    color: var(--ink);
+    text-underline-offset: 3px;
+}
+
+.site-header nav > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--verified);
+    border-radius: 0.5rem;
+    color: var(--verified);
+    font-family: var(--font-redaction-35);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.site-header nav > a:hover {
+    background: color-mix(in oklab, var(--verified) 10%, transparent);
+    color: var(--verified);
+}
+
+.site-header nav > a[aria-current="page"] {
+    background: var(--verified);
+    color: var(--on-verified);
+}
+
+.theme-toggle {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+}
+
+.theme-toggle label {
+    padding: 0.2rem 0.5rem;
+    border-color: var(--paper-line);
+}
+
+@media (min-width: 40rem) {
+    .brand {
+        font-size: 1.75rem;
+    }
+
+    .site-header nav {
+        gap: 0.5rem;
+        padding: 1rem 1.25rem;
+    }
+
+    /* Tight enough that Resume, Blog, Contact and the toggle stay beside the
+       lockup on the full-width sheet. */
+    .site-header nav > a {
+        padding-inline: 0.75rem;
+    }
+}
+
+/* Under 64rem the sheet is too narrow for one row once Blog is there: the
+   lockup, then handle and toggle, then equal buttons. The pseudo-element is
+   an explicit row break, so no link ever lands beside the toggle. */
+@media (max-width: 63.99rem) {
+    .site-header nav .lockup {
+        flex-basis: 100%;
+    }
+
+    .header-handle {
+        order: 1;
+        flex-basis: auto;
+        margin-inline-end: auto;
+    }
+
+    .theme-toggle {
+        order: 2;
+    }
+
+    .site-header nav::after {
+        content: "";
+        order: 3;
+        flex-basis: 100%;
+        margin-block-start: -0.5rem;
+    }
+
+    .site-header nav > a {
+        order: 4;
+        flex: 1 1 0;
+        padding-inline: 0.5rem;
+    }
+}
+
+/* The smallest phones: three buttons still fit one row. */
+@media (max-width: 23.99rem) {
+    .site-header nav {
+        column-gap: 0.25rem;
+    }
+
+    .site-header nav > a {
+        padding-inline: 0.25rem;
+        font-size: 0.8125rem;
+        letter-spacing: normal;
+    }
+}
+
+/* Footer: legal links and status, then the end-of-file mark. */
+.site-footer {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--secondary);
+}
+
+.site-footer .footer-inner {
+    max-width: none;
+    justify-content: center;
+    padding: 1.5rem 0 0;
+}
+
+.site-footer a,
+.site-footer .link-button {
+    color: var(--secondary);
+}
+
+.site-footer::after {
+    content: "end of file";
+    display: block;
+    padding-top: 0.5rem;
+    font-size: 0.625rem;
+    letter-spacing: 2px;
+    text-align: center;
+    color: var(--secondary);
+}
+
+/* Dossier building blocks (src/components/dossier/). */
+.redaction-35 {
+    font-family: var(--font-redaction-35);
+    letter-spacing: 0.025em;
+}
+
+.mono {
+    font-family: var(--font-mono);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 0 0.5rem;
+    border-top: 1px solid var(--ink);
+}
+
+.section-heading[data-rule="false"] {
+    border-top: 0;
+}
+
+.section-heading::before,
+.section-heading::after {
+    content: "";
+    flex: 1;
+    block-size: 1px;
+    background: var(--paper-line);
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-family: var(--font-redaction-35);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.dossier-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+}
+
+.dossier-row-label {
+    flex: none;
+    inline-size: 88px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--secondary);
+}
+
+.dossier-row[data-emphasis] .dossier-row-label {
+    inline-size: 100px;
+    font-family: var(--font-redaction-35);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--ink);
+}
+
+/* The leader keeps a minimum width so a wrapping value stays pinned right. */
+.dossier-row-leader {
+    flex: 1;
+    min-inline-size: 1.5rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px dotted var(--paper-line);
+}
+
+.dossier-row-value {
+    min-inline-size: 0;
+    text-align: right;
+    text-wrap: balance;
+}
+
+.check {
+    flex: none;
+    color: var(--redpen);
+}
+
+.work-entry {
+    display: flex;
+    gap: 1rem;
+    padding: 1.125rem 0;
+    border-top: 1px dashed var(--paper-line);
+}
+
+.work-entry-spine {
+    flex: none;
+    inline-size: 4px;
+    background: var(--bar-oss);
+}
+
+.work-entry[data-group="professional"] .work-entry-spine {
+    background: var(--bar-pro);
+}
+
+.work-entry-body {
+    flex: 1;
+    max-inline-size: 560px;
+}
+
+.work-entry-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.work-entry-body p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.625;
+}
+
+.work-entry-note {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    inline-size: fit-content;
+    padding-top: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--redpen);
+    rotate: -2deg;
+}
+
+.work-entry-links {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding-top: 0.25rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.work-entry-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.work-entry-links .mono {
+    color: var(--secondary);
+}
+
+@media (max-width: 39.99rem) {
+    .work-entry {
+        flex-wrap: wrap;
+    }
+
+    .work-entry-body {
+        flex-basis: calc(100% - 1.25rem - 4px);
+    }
+
+    .work-entry-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        padding-left: calc(1rem + 4px);
+    }
+}
+
+/* Home (src/pages/index.astro) */
+.home-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    max-inline-size: 620px;
+    margin: 0 auto;
+    padding-bottom: 2.25rem;
+}
+
+.home-summary .redaction-35 {
+    font-size: 0.9375rem;
+}
+
+.home-summary .home-pronouns {
+    font-size: 1.0625rem;
+    color: var(--verified);
+}
+
+.pitch {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.pitch-lede {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.375;
+}
+
+.pitch-proofs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+    line-height: 1.625;
+}
+
+.pitch-proofs li {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.pitch-proofs .check {
+    margin-top: 0.375rem;
+    rotate: -6deg;
+}
+
+.pitch-source {
+    font-size: 0.9375rem;
+    /* Courier's thin strokes wash out in gray on the dark sheet (#17). */
+    color: light-dark(var(--secondary), var(--ink));
+    white-space: nowrap;
+}
+
+.home-contact {
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+.work-entry-title {
+    margin: 0;
+}
+
+.home-latest {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-latest li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px dashed var(--paper-line);
+}
+
+.home-latest time {
+    font-size: 0.75rem;
+    color: var(--secondary);
+}
+
+@media (min-width: 40rem) {
+    .pitch-lede {
+        font-size: 1.125rem;
+    }
+}
+
+/* Resume (src/pages/resume.astro) */
+.resume {
+    font-size: 0.9375rem;
+    line-height: 1.625;
+}
+
+.resume h1,
+.resume h2 {
+    margin: 0;
+    padding-bottom: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.resume section {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ink);
+}
+
+.resume ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0;
+    padding-bottom: 2rem;
+}
+
+.resume-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.125rem 0 1.75rem;
+    border-top: 1px dashed var(--paper-line);
+}
+
+.resume-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.resume-summary {
+    max-inline-size: 70ch;
+    margin: 0;
+    padding-bottom: 2rem;
+}
+
+.resume section > p {
+    margin: 0;
+    padding-bottom: 2rem;
+}
+
+.resume-job {
+    padding: 1.125rem 0 0;
+    border-top: 1px dashed var(--paper-line);
+}
+
+.resume-job-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.resume-job-head h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+}
+
+.resume-job-head .mono {
+    font-size: 0.75rem;
+    color: var(--secondary);
+}
+
+.resume-job-role {
+    margin: 0;
+    padding: 0.25rem 0 0.5rem;
+    font-style: italic;
+}
+
+.resume-job ul {
+    padding-bottom: 1.125rem;
+}
+
+.site-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1rem;
+}
+
+.footer-rev {
+    margin: 0;
+    padding-top: 0.75rem;
+    text-align: center;
+}
+
+/*
+ * Condensed, the name shrinks and the GitHub handle folds to its icon.
+ */
+.site-header[data-condensed] .site-header-bar nav {
+    padding-block: 0.375rem;
+}
+
+.site-header[data-condensed] .header-handle {
+    order: 0;
+    flex-basis: auto;
+}
+
+.site-header[data-condensed] .header-handle span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 39.99rem) {
+    .site-header .brand {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 63.99rem) {
+    /* Condensed: the name, the GitHub icon and the toggle share one row. */
+    .site-header[data-condensed] nav .lockup {
+        flex: 1 0 auto;
+    }
+
+    .site-header[data-condensed] .header-handle {
+        order: 1;
+        margin-inline-end: 0;
+    }
+}
+
+/* Contact (src/pages/contact.astro, src/components/ContactForm.astro): the
+   .net "sealed" form, verified-colored frames and Redaction entries. */
+.contact {
+    max-inline-size: 620px;
+    margin: 0 auto;
+    font-size: 0.9375rem;
+    line-height: 1.625;
+}
+
+.contact h1 {
+    margin: 0;
+    padding-bottom: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.125rem 0 1.75rem;
+    border-top: 1px dashed var(--paper-line);
+}
+
+.contact-lede {
+    margin: 0.5rem 0 1rem;
+}
+
+.contact-note {
+    margin: 1.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--secondary);
+}
+
+.contact-form {
+    gap: 0.875rem;
+    max-width: none;
+}
+
+.contact-form label {
+    margin-bottom: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--secondary);
+}
+
+.contact-form .hint {
+    color: var(--secondary);
+}
+
+.contact-frame,
+.contact-form input:not([type="hidden"]) {
+    border: 2px solid var(--verified);
+    border-radius: 0.5rem;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.contact-form input:not([type="hidden"]) {
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-redaction-35);
+    font-size: 1.125rem;
+}
+
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
+    color: var(--secondary);
+    opacity: 1;
+}
+
+.contact-frame {
+    overflow: hidden;
+}
+
+/* Ink, not the focus color, so the ring reads against the frame. */
+.contact-frame:focus-within,
+.contact-form input:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
+
+.contact-input {
+    position: relative;
+}
+
+.contact-form textarea {
+    display: block;
+    inline-size: 100%;
+    padding: 0.75rem 0.75rem 0.75rem 2rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    caret-color: var(--ink);
+    font-family: var(--font-redaction-35);
+    font-size: 1.125rem;
+    resize: vertical;
+    outline: none;
+}
+
+/* Decorative block cursor while the field is empty and idle; the real
+   caret takes over on focus. */
+.contact-cursor {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.95rem;
+    inline-size: 0.7rem;
+    block-size: 1.2rem;
+    background: var(--ink);
+    pointer-events: none;
+    display: none;
+}
+
+.contact-form textarea:placeholder-shown:not(:focus) + .contact-cursor {
+    display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .contact-cursor {
+        animation: contact-blink 1.1s steps(1) infinite;
+    }
+}
+
+@keyframes contact-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+.contact-count {
+    padding: 0.25rem 0.75rem;
+    border-top: 1px dotted var(--paper-line);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-align: right;
+    color: var(--secondary);
+}
+
+.contact-submit {
+    inline-size: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: #c4b5fd;
+    color: #1c1a22;
+    font-family: var(--font-redaction-35);
+    font-size: 1.125rem;
+    font-weight: 400;
+}
+
+.contact-submit:hover:not(:disabled) {
+    background: #ddd6fe;
+    color: #1c1a22;
+}
+
+.contact-submit:disabled {
+    opacity: 0.5;
+}
+
+.contact-form .form-status {
+    border: 2px solid var(--verified);
+    color: var(--ink);
+}
+
+/* After a successful send, only the confirmation stays. */
+.contact-form[data-sent] > :not(#contact-status) {
+    display: none;
+}
+
+/* Blog (src/components/blog): dossier rows with the date and a kind stamp in
+   the label column, and ruled code blocks in Courier Prime. */
+.blog {
+    max-inline-size: 620px;
+    margin: 0 auto;
+}
+
+.blog h1 {
+    line-height: 1.2;
+}
+
+.blog-filter {
+    display: flex;
+    gap: 1rem;
+}
+
+.blog-filter a[aria-current="page"] {
+    font-weight: 700;
+    text-decoration-thickness: 2px;
+}
+
+.blog-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.blog-item {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    padding: 1rem 0;
+    border-block-end: 1px dashed var(--paper-line);
+}
+
+.blog-item h3 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.blog-item p {
+    margin: 0.25rem 0 0;
+}
+
+.blog-meta {
+    font-size: 0.75rem;
+    color: var(--secondary);
+}
+
+.blog-item .blog-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+}
+
+.blog-article .blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.stamp {
+    display: inline-block;
+    padding: 0 0.375rem;
+    border: 1px solid currentColor;
+    color: var(--verified);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    rotate: -2deg;
+}
+
+.blog-summary {
+    font-size: 1.0625rem;
+    color: var(--secondary);
+}
+
+.run {
+    display: flex;
+    align-items: stretch;
+    margin-block-start: 0.75rem;
+    border: 1px solid var(--paper-line);
+}
+
+.run pre,
+.blog-body pre {
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+}
+
+.run pre {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.run-copy {
+    min-inline-size: 4.5rem;
+    min-block-size: 2.75rem;
+    border: 0;
+    border-inline-start: 1px solid var(--paper-line);
+    background: none;
+    color: var(--ink);
+    font: 700 0.75rem var(--font-mono);
+    cursor: pointer;
+}
+
+.run-copy[hidden] {
+    display: none;
+}
+
+.blog-body {
+    font-size: 1.0625rem;
+    overflow-wrap: anywhere;
+}
+
+.blog-body img {
+    max-inline-size: 100%;
+    block-size: auto;
+}
+
+.blog-body pre {
+    border: 1px solid var(--paper-line);
+}
+
+.blog-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+}
+
+.blog-source {
+    font-size: 0.8125rem;
+}
+
+@media (max-width: 39.99rem) {
+    .blog-item {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .blog-item .blog-meta {
+        flex-direction: row;
+        margin: 0;
+    }
+}
