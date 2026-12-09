@@ -162,14 +162,13 @@ a:hover {
 }
 
 /*
- * Masthead: SiteHeader restyled. Side rules frame it as one block; the
+ * Masthead: SiteHeader restyled, closed off by a rule underneath; the
  * lockup and the GitHub handle sit left, Resume | Contact and the theme
  * toggle right. Under 64rem the nav gets its own row of equal buttons.
  */
 .site-header-bar {
     background: var(--paper);
-    border: 2px solid var(--ink);
-    border-top: 0;
+    border-bottom: 2px solid var(--ink);
 }
 
 .site-header nav {
@@ -706,32 +705,8 @@ a:hover {
 }
 
 /*
- * TXV lockup (#30): header.mark is src/brand/txv-sh.svg, inlined. The mark
- * box shows only TXV (64 of the file's 95 units) at full size and widens to
- * reveal ".sh" when the header condenses or the screen is narrow. Condensed,
- * the name slides away behind it and the GitHub handle folds to its icon.
+ * Condensed, the name shrinks and the GitHub handle folds to its icon.
  */
-.site-header .brand-mark-svg {
-    block-size: 1.5rem;
-    aspect-ratio: 64 / 24;
-    overflow: hidden;
-    color: var(--verified);
-}
-
-.site-header .brand-mark-svg > svg {
-    /* Heavier than the file's 3 so it holds up beside the name. */
-    stroke-width: 4;
-}
-
-.site-header .brand {
-    gap: 0.75rem;
-}
-
-.site-header[data-condensed] .brand-mark-svg {
-    block-size: 1.5rem;
-    aspect-ratio: 95 / 24;
-}
-
 .site-header[data-condensed] .site-header-bar nav {
     padding-block: 0.375rem;
 }
@@ -750,33 +725,16 @@ a:hover {
     white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .site-header[data-condense] .brand-mark-svg {
-        transition: aspect-ratio 0.2s ease-out;
-    }
-}
-
 @media (max-width: 39.99rem) {
-    .site-header .brand-mark-svg,
-    .site-header[data-condensed] .brand-mark-svg {
-        aspect-ratio: 95 / 24;
-    }
-
     .site-header .brand {
         font-size: 1.25rem;
     }
 }
 
 @media (max-width: 63.99rem) {
-    /* Condensed: the mark, the GitHub icon and the toggle share one row. */
-    /* A zero basis so the name, still sliding away, can never push the
-       icon and toggle onto another row: that would make the bar taller
-       than the full-size one for a moment, and the page would jump. */
+    /* Condensed: the name, the GitHub icon and the toggle share one row. */
     .site-header[data-condensed] nav .lockup {
-        flex: 1 1 0;
-        /* TXV.sh at 1.5rem tall. */
-        min-inline-size: calc(1.5rem * 95 / 24);
-        overflow: hidden;
+        flex: 1 0 auto;
     }
 
     .site-header[data-condensed] .header-handle {

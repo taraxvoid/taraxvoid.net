@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 95 24" fill="none" stroke="currentColor" stroke-width="3">
-  <title>TXV.sh</title>
-  <path d="M0 1.5H18M9 0V24"/>
-  <path d="M23 -1L42.5 25M42.5 -1L23 25"/>
-  <path d="M44.25 -1L53.625 24L63 -1" stroke-miterlimit="10"/>
-  <rect x="67" y="21" width="3" height="3" fill="currentColor" stroke="none"/>
-  <path d="M81.5 10.5H74.5V16.5H80.5V22.5H73.5"/>
-  <path d="M86.5 0V24M86.5 10.5H93.5V24"/>
-</svg>

@@ -62,9 +62,7 @@ export const siteConfig = {
          * without one, the logo or name just gets smaller. A mark under
          * /src/brand/ is inlined like the wordmark.
          */
-        // The TXV lockup (#30): TXV beside the name; condensed, or on a
-        // narrow screen, it reads TXV.sh (src/styles/dossier.css).
-        mark: '/src/brand/txv-sh.svg',
+        mark: '',
         /**
          * Optional wordmark SVG under src/brand/ (e.g.
          * '/src/brand/wordmark.svg'), inlined into the header in place of
