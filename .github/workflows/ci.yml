@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   validate:
-    uses: taraxvoid/voidflow/.github/workflows/site-ci.yml@16e3b8a8f171c04916724eefc259db8d7e567e90 # v1.17.0
+    uses: taraxvoid/voidflow/.github/workflows/site-ci.yml@b281ad1c0490ccfb4b839eb9011047ab9d31fb28 # v1.18.0
 
   sarif:
     needs: validate
@@ -27,7 +27,7 @@ jobs:
       contents: read
       actions: read
       security-events: write
-    uses: taraxvoid/voidflow/.github/workflows/upload-sarif.yml@16e3b8a8f171c04916724eefc259db8d7e567e90 # v1.17.0
+    uses: taraxvoid/voidflow/.github/workflows/upload-sarif.yml@b281ad1c0490ccfb4b839eb9011047ab9d31fb28 # v1.18.0
 
   # Pushes to main deploy to prod. There are no PR previews yet (no preview
   # env in wrangler.jsonc), so this job only runs on push.
@@ -47,18 +47,18 @@ jobs:
 
       # Fails on anything but main or a pull request.
       - id: env
-        uses: taraxvoid/voidflow/actions/branch-env-map@16e3b8a8f171c04916724eefc259db8d7e567e90 # v1.17.0
+        uses: taraxvoid/voidflow/actions/branch-env-map@b281ad1c0490ccfb4b839eb9011047ab9d31fb28 # v1.18.0
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
       - name: Install dependencies
-        uses: taraxvoid/voidflow/actions/bun-install@16e3b8a8f171c04916724eefc259db8d7e567e90 # v1.17.0
+        uses: taraxvoid/voidflow/actions/bun-install@b281ad1c0490ccfb4b839eb9011047ab9d31fb28 # v1.18.0
 
       - name: Build
         run: bun run build
 
       - name: Deploy
-        uses: taraxvoid/voidflow/actions/cloudflare-deploy@16e3b8a8f171c04916724eefc259db8d7e567e90 # v1.17.0
+        uses: taraxvoid/voidflow/actions/cloudflare-deploy@b281ad1c0490ccfb4b839eb9011047ab9d31fb28 # v1.18.0
         with:
           env: ${{ steps.env.outputs.env }}
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
