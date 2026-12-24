@@ -163,8 +163,9 @@ a:hover {
 
 /*
  * Masthead: SiteHeader restyled, closed off by a rule underneath; the
- * lockup and the GitHub handle sit left, Resume | Contact and the theme
- * toggle right. Under 64rem the nav gets its own row of equal buttons.
+ * lockup sits left; Resume | Contact, the GitHub icon and the theme toggle
+ * right. Under 64rem there are two rows: lockup and GitHub handle, then
+ * equal buttons and the toggle. Nothing changes rows when it condenses.
  */
 .site-header-bar {
     background: var(--paper);
@@ -179,10 +180,6 @@ a:hover {
 
 .site-header nav .lockup {
     margin-inline-end: auto;
-}
-
-.site-header nav .spacer {
-    display: none;
 }
 
 .site-header .header-actions {
@@ -268,9 +265,12 @@ a:hover {
     }
 }
 
+.header-links {
+    flex: none;
+    gap: 0.5rem;
+}
+
 .header-handle {
-    order: 2;
-    flex-basis: 100%;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -281,7 +281,7 @@ a:hover {
     text-underline-offset: 3px;
 }
 
-.site-header nav > a {
+.header-links a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -297,12 +297,12 @@ a:hover {
     text-decoration: none;
 }
 
-.site-header nav > a:hover {
+.header-links a:hover {
     background: color-mix(in oklab, var(--verified) 10%, transparent);
     color: var(--verified);
 }
 
-.site-header nav > a[aria-current="page"] {
+.header-links a[aria-current="page"] {
     background: var(--verified);
     color: var(--on-verified);
 }
@@ -329,53 +329,72 @@ a:hover {
 
     /* Tight enough that Resume, Blog, Contact and the toggle stay beside the
        lockup on the full-width sheet. */
-    .site-header nav > a {
+    .header-links a {
         padding-inline: 0.75rem;
     }
 }
 
-/* Under 64rem the sheet is too narrow for one row once Blog is there: the
-   lockup, then handle and toggle, then equal buttons. The pseudo-element is
-   an explicit row break, so no link ever lands beside the toggle. */
-@media (max-width: 63.99rem) {
+/* Too narrow for the handle's text: beside the links on the full-width
+   sheet, and beside the lockup on phones. Its aria-label names it. */
+@media (width < 40rem) or (width >= 64rem) {
+    .header-handle span {
+        display: none;
+    }
+}
+
+/* Under 64rem the sheet is too narrow for one row once Blog is there. The
+   lockup and the handle overlap one full-width cell, so the lockup's width
+   never moves anything else. */
+@media (width < 64rem) {
+    .site-header nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
     .site-header nav .lockup {
-        flex-basis: 100%;
+        grid-area: 1 / 1 / 2 / -1;
+        justify-self: start;
     }
 
     .header-handle {
-        order: 1;
-        flex-basis: auto;
-        margin-inline-end: auto;
+        grid-area: 1 / 1 / 2 / -1;
+        justify-self: end;
     }
 
-    .theme-toggle {
-        order: 2;
-    }
-
-    .site-header nav::after {
-        content: "";
-        order: 3;
-        flex-basis: 100%;
-        margin-block-start: -0.5rem;
-    }
-
-    .site-header nav > a {
-        order: 4;
-        flex: 1 1 0;
+    .header-links a {
+        flex: 1 1 auto;
         padding-inline: 0.5rem;
     }
 }
 
-/* The smallest phones: three buttons still fit one row. */
-@media (max-width: 23.99rem) {
+/* Phones: three buttons and the toggle still fit one row. */
+@media (width < 40rem) {
     .site-header nav {
         column-gap: 0.25rem;
     }
 
-    .site-header nav > a {
+    .header-links {
+        gap: 0.25rem;
+    }
+
+    .theme-toggle {
+        gap: 0.125rem;
+    }
+
+    .site-header .theme-toggle label {
+        padding-inline: 0.375rem;
+    }
+
+    .header-links a {
         padding-inline: 0.25rem;
         font-size: 0.8125rem;
         letter-spacing: normal;
+    }
+
+    /* A context switcher leaves the logo less room. */
+    .site-header[data-has-switcher]:not([data-condensed])
+        .brand-logo-svg:has(.logo-t) {
+        --logo-size: 1.5rem;
     }
 }
 
@@ -767,42 +786,14 @@ a:hover {
     text-align: center;
 }
 
-/*
- * Condensed, the name shrinks and the GitHub handle folds to its icon.
- */
 .site-header[data-condensed] .site-header-bar nav {
+    row-gap: 0.375rem;
     padding-block: 0.375rem;
-}
-
-.site-header[data-condensed] .header-handle {
-    order: 0;
-    flex-basis: auto;
-}
-
-.site-header[data-condensed] .header-handle span {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
 }
 
 @media (max-width: 39.99rem) {
     .site-header .brand {
         font-size: 1.25rem;
-    }
-}
-
-@media (max-width: 63.99rem) {
-    /* Condensed: the name, the GitHub icon and the toggle share one row. */
-    .site-header[data-condensed] nav .lockup {
-        flex: 1 0 auto;
-    }
-
-    .site-header[data-condensed] .header-handle {
-        order: 1;
-        margin-inline-end: 0;
     }
 }
 
