@@ -39,9 +39,10 @@
     "d1_databases": [
         {
             "binding": "DB",
-            "database_name": "taraxvoid-com",
-            // Reused from the old taraxvoid.com worker (no posts in it yet).
-            "database_id": "601b22f3-607d-41df-ac58-506e2c41ffe7"
+            // Fresh for this site: the old taraxvoid.com database was set up
+            // before the blog fields, and the seed only runs once.
+            "database_name": "taraxvoid",
+            "database_id": "737497b5-bbc7-4673-8977-44937125b4bc"
         }
     ],
     "r2_buckets": [

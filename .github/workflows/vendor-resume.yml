@@ -61,9 +61,11 @@ jobs:
           SHA: ${{ steps.source.outputs.sha }}
         run: |
           set -euo pipefail
+          # base64, not the raw media type: gh api filters response bodies as
+          # text and fails on the PDF ("transform: short source buffer").
           fetch() {
-            gh api -H 'Accept: application/vnd.github.raw+json' \
-              "repos/taraxvoid/resumes/contents/public/omaha/$1?ref=$SHA" > "$2"
+            gh api "repos/taraxvoid/resumes/contents/public/omaha/$1?ref=$SHA" \
+              --jq .content | base64 -d > "$2"
           }
           fetch resume.json src/data/resume.json
           fetch resume.md public/resume.md

@@ -5,10 +5,16 @@ import SectionHeading from './SectionHeading.astro'
 // The case for hiring, above the fold. Every claim here is drawn from the
 // vendored resume (src/data/resume.json); keep them in step when it changes.
 const proofs = [
-    { claim: 'Staging rebuilds from hours to minutes', source: '@Lindsay' },
-    { claim: 'DevSecOps for product and infra teams', source: '@Datadog' },
     {
-        claim: 'Published research and high-impact defensive cyber operations',
+        claim: 'Cut staging setup from 6 hours to 20 minutes, for 7 product teams',
+        source: '@Lindsay',
+    },
+    {
+        claim: 'Built the security paved road for teams totaling about 150 engineers',
+        source: '@Datadog',
+    },
+    {
+        claim: 'Helped design STIX and wrote mitigations for ATT&CK',
         source: '@MITRE',
     },
 ]
@@ -17,11 +23,12 @@ const proofs = [
 <section class="pitch" aria-labelledby="whoami">
     <SectionHeading id="whoami">About Me</SectionHeading>
     <p class="pitch-lede">
-        Production-grade CI/CD and paved-road security for SWEs and agents.
+        I build CI/CD and security guardrails that developers and coding agents
+        want to use.
     </p>
     <p class="pitch-lede">
-        Seasoned operator with hyperscale, gov/mil/intel and Fortune 50
-        experience.
+        15 years in security and production operations, including Datadog,
+        Salesforce, Yahoo, Tile and MITRE.
     </p>
     <ul class="pitch-proofs">
         {

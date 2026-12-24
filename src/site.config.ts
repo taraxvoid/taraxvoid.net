@@ -118,7 +118,10 @@ export const siteConfig = {
         /** City or region served, e.g. 'Omaha, NE'. */
         areaServed: '',
         /** Profiles elsewhere: social accounts, GitHub, directories. */
-        sameAs: ['https://github.com/taraxvoid'] as string[],
+        sameAs: [
+            'https://github.com/taraxvoid',
+            'https://www.linkedin.com/in/taraxvoid',
+        ] as string[],
         /** What the business sells, as schema.org Services. */
         services: [] as { name: string; description: string }[],
     },
