@@ -84,11 +84,11 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1)
       '@taraxvoid/voidflow':
-        specifier: ^1.17.0
-        version: 1.17.0(@biomejs/biome@2.6.10)(@playwright/test@1.65.2)
+        specifier: ^1.18.0
+        version: 1.18.0(@biomejs/biome@2.6.10)(@playwright/test@1.65.2)
       node:
-        specifier: runtime:24.18.0
-        version: runtime:24.18.0
+        specifier: runtime:24.24.0
+        version: runtime:24.24.0
       npm-run-all2:
         specifier: ^9.1.0
         version: 9.1.0
@@ -1872,9 +1872,9 @@ packages:
   '@tanstack/store@0.9.3':
     resolution: {integrity: sha512-8reSzl/qGWGGVKhBoxXPMWzATSbZLZFWhwBAFO9NAyp0TxzfBP0mIrGb8CP8KrQTmvzXlR/vFPPUrHTLBGyFyw==}
 
-  '@taraxvoid/voidflow@1.17.0':
-    resolution: {integrity: sha512-Eg5AjNhtefEVTjhtgMPiGmxBib604e2XOHSuJBAzV5ASXAQR1Ro9RvGJGnPRo9dtTOO0DlrFvFS2jZc70p9XlQ==}
-    engines: {bun: '>=1.4.0', node: '>=24'}
+  '@taraxvoid/voidflow@1.18.0':
+    resolution: {integrity: sha512-zXoXLQME+HXTvAHwzjBezIegEg31eqy1Dc2uTfiTrpCzFLG3rmEtOpfN2Hwb/bHzUt2fCS4JjuoW8jWOvs978g==}
+    engines: {bun: '>=1.4.0', node: '>=24.24.0'}
     hasBin: true
     peerDependencies:
       '@biomejs/biome': '>=2.6.0'
@@ -3692,7 +3692,7 @@ packages:
     resolution: {integrity: sha512-kQK9LGGFiHtrWiNhZtA7Qbw17AQz+dmsEKODRIVTXA9+e5MS/2gZEBhYJt13GrAz5/IOZKddH/0Z3TP/Zgo+yw==}
     engines: {node: '>=18'}
 
-  node@runtime:24.18.0:
+  node@runtime:24.24.0:
     resolution:
       type: variations
       variants:
@@ -3700,9 +3700,9 @@ packages:
           archive: tarball
           bin:
             node: bin/node
-          integrity: sha256-ZGOiNzn2sjAOvsXM1gJ14TjjhY/Br8bo+bxOT2pLdvo=
+          integrity: sha256-xs4Z4eNk3XPpqEjH85kmG522+MCECkvb81BQ1uw7v7o=
           type: binary
-          url: https://nodejs.org/download/release/v24.18.0/node-v24.18.0-aix-ppc64.tar.gz
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-aix-ppc64.tar.gz
         targets:
         - cpu: ppc64
           os: aix
@@ -3710,9 +3710,9 @@ packages:
           archive: tarball
           bin:
             node: bin/node
-          integrity: sha256-4al+FMmcgD6WxzOUAyguoFpJnDL42D3v6e9exm+XntE=
+          integrity: sha256-pynge3oEeA6vZXVEqwptbCWmSgb4NcvEyvUNn+QSbhQ=
           type: binary
-          url: https://nodejs.org/download/release/v24.18.0/node-v24.18.0-darwin-arm64.tar.gz
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz
         targets:
         - cpu: arm64
           os: darwin
@@ -3720,9 +3720,9 @@ packages:
           archive: tarball
           bin:
             node: bin/node
-          integrity: sha256-39Db0+chUDQ033tyBecZ9hs6OjGyvPlym4uR/qJA8IA=
+          integrity: sha256-WE6Op6KK5hvXTVUMI4gwJrb+v3wN7zVYig/2ISiHUnI=
           type: binary
-          url: https://nodejs.org/download/release/v24.18.0/node-v24.18.0-darwin-x64.tar.gz
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-darwin-x64.tar.gz
         targets:
         - cpu: x64
           os: darwin
@@ -3730,9 +3730,9 @@ packages:
           archive: tarball
           bin:
             node: bin/node
-          integrity: sha256-a0SEwhkCdBdd+aqPKOLXWKgZyxwf5qtIHi+VtGOrhQg=
+          integrity: sha256-tvZoHjVg5NYf+81mhuJWQGJCdvS2soAVZHu+7g+5pag=
           type: binary
-          url: https://nodejs.org/download/release/v24.18.0/node-v24.18.0-linux-arm64.tar.gz
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-arm64.tar.gz
         targets:
         - cpu: arm64
           os: linux
@@ -3740,9 +3740,9 @@ packages:
           archive: tarball
           bin:
             node: bin/node
-          integrity: sha256-/hM4ly95KDxrwh5h2/RXa76MBa3tKZnUHIZDrTAmUUI=
+          integrity: sha256-pS83c+U1QqLw8ik03MJiuTu3gAfOYNOBGIko3qT11a0=
           type: binary
-          url: https://nodejs.org/download/release/v24.18.0/node-v24.18.0-linux-ppc64le.tar.gz
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-ppc64le.tar.gz
         targets:
         - cpu: ppc64le
           os: linux
@@ -3750,9 +3750,9 @@ packages:
           archive: tarball
           bin:
             node: bin/node
-          integrity: sha256-Nx68E5RfwWlJPnUvLdr6+rbs2My0Ubz/RuCfacXdjHo=
+          integrity: sha256-DNJW+vCTknIdPKIn+J3wo3PzQwXaUdviZhfeyesv2Y8=
           type: binary
-          url: https://nodejs.org/download/release/v24.18.0/node-v24.18.0-linux-s390x.tar.gz
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-s390x.tar.gz
         targets:
         - cpu: s390x
           os: linux
@@ -3760,9 +3760,20 @@ packages:
           archive: tarball
           bin:
             node: bin/node
-          integrity: sha256-eDEwmElj23upy9AQierywu+wVcfBaTyUMXS5Z7MFDLg=
+          integrity: sha256-0ZJdbmMaIYK0mCsP1pTk6KWu3uPa4myC1fR7E6zGFrY=
           type: binary
-          url: https://nodejs.org/download/release/v24.18.0/node-v24.18.0-linux-x64.tar.gz
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64-musl.tar.gz
+        targets:
+        - cpu: x64
+          libc: musl
+          os: linux
+      - resolution:
+          archive: tarball
+          bin:
+            node: bin/node
+          integrity: sha256-3eEKOp3Es6lC7NCu8yLdntOthp7r55iM+6gQHv1uqTc=
+          type: binary
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64.tar.gz
         targets:
         - cpu: x64
           os: linux
@@ -3770,10 +3781,10 @@ packages:
           archive: zip
           bin:
             node: node.exe
-          integrity: sha256-8nRmmtuTsf0Pv48h/QeGCencyEMz1PJxjS3eP5oWGgE=
-          prefix: node-v24.18.0-win-arm64
+          integrity: sha256-4YK9ECamgRxe8i2DgNzAu7eABvdS7pEfgw+bQY4Noi8=
+          prefix: node-v24.24.0-win-arm64
           type: binary
-          url: https://nodejs.org/download/release/v24.18.0/node-v24.18.0-win-arm64.zip
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-win-arm64.zip
         targets:
         - cpu: arm64
           os: win32
@@ -3781,10 +3792,10 @@ packages:
           archive: zip
           bin:
             node: node.exe
-          integrity: sha256-CuaEBrQtdyVmHal5sUA+yZJtogXGdwgn8zqsnY8m6CE=
-          prefix: node-v24.18.0-win-x64
+          integrity: sha256-l83g5vK/xEQizbN+pQfKBvJXuL1whS7lMtRGhORlYfw=
+          prefix: node-v24.24.0-win-x64
           type: binary
-          url: https://nodejs.org/download/release/v24.18.0/node-v24.18.0-win-x64.zip
+          url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-win-x64.zip
         targets:
         - cpu: x64
           os: win32
@@ -3792,9 +3803,9 @@ packages:
           archive: tarball
           bin:
             node: bin/node
-          integrity: sha256-scbC3DG0bdj7IyL0/nWwfndcUSC8NyUd7uoo9SnUVns=
+          integrity: sha256-lc2tM90rN0clDUb/DgQ8CL5GUJlpCn1c6C0HdmKTEEk=
           type: binary
-          url: https://unofficial-builds.nodejs.org/download/release/v24.18.0/node-v24.18.0-linux-arm64-musl.tar.gz
+          url: https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-arm64-musl.tar.gz
         targets:
         - cpu: arm64
           libc: musl
@@ -3803,14 +3814,14 @@ packages:
           archive: tarball
           bin:
             node: bin/node
-          integrity: sha256-6lhAmRHhQexrGdkXjvotkYWhMpUAWxy/VSGzFX7tHZU=
+          integrity: sha256-iEk6CfbC5cHZYGuWqJIMCWRc75EckMOgnvN8lhPT0/A=
           type: binary
-          url: https://unofficial-builds.nodejs.org/download/release/v24.18.0/node-v24.18.0-linux-x64-musl.tar.gz
+          url: https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64-musl.tar.gz
         targets:
         - cpu: x64
           libc: musl
           os: linux
-    version: 24.18.0
+    version: 24.24.0
     hasBin: true
 
   nopt@10.0.1:
@@ -7071,7 +7082,7 @@ snapshots:
 
   '@tanstack/store@0.9.3': {}
 
-  '@taraxvoid/voidflow@1.17.0(@biomejs/biome@2.6.10)(@playwright/test@1.65.2)':
+  '@taraxvoid/voidflow@1.18.0(@biomejs/biome@2.6.10)(@playwright/test@1.65.2)':
     dependencies:
       '@biomejs/biome': 2.6.10
       '@playwright/test': 1.65.2
@@ -9001,7 +9012,7 @@ snapshots:
 
   node-releases@2.0.57: {}
 
-  node@runtime:24.18.0: {}
+  node@runtime:24.24.0: {}
 
   nopt@10.0.1:
     dependencies:
