@@ -14,8 +14,9 @@ describe('render', () => {
                 request: new Request(`https://taraxvoid.net${path}`),
             })
 
-        expect(await render(IndexPage, '/')).toContain('<h1')
-        expect(await render(ResumePage, '/resume')).toContain('<h1')
+        // Both pages render in full, not an error page.
+        expect(await render(IndexPage, '/')).toContain('Tara \\X/ Void')
+        expect(await render(ResumePage, '/resume')).toContain('Resume |')
 
         await bench.compare(
             bench('render /', () => render(IndexPage, '/')),
