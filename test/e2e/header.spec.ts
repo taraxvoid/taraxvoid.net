@@ -550,6 +550,32 @@ for (const width of [360, 390, 412, 639, 640, 767, 768, 1023, 1024, 1280]) {
     }
 }
 
+test.describe('with the site name in text', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    for (const width of [390, 1280]) {
+        test(`the name shrinks when condensed at ${width}px`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: 800 })
+            await openTall(page)
+            await page.evaluate(() => {
+                document
+                    .querySelector('.brand-wordmark-inner')
+                    ?.replaceChildren('Tara Void')
+            })
+            const size = () =>
+                brand(page).evaluate((el) =>
+                    Number.parseFloat(getComputedStyle(el).fontSize),
+                )
+            const full = await size()
+            await scrollTo(page, 900)
+            await expect(header(page)).toHaveAttribute('data-condensed', '')
+            expect(await size()).toBeLessThan(full)
+        })
+    }
+})
+
 test.describe('the GitHub handle', () => {
     for (const width of [360, 390, 640, 1023, 1024]) {
         test(`stays clear of the logo at ${width}px`, async ({ page }) => {

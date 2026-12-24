@@ -797,6 +797,18 @@ a:hover {
     }
 }
 
+/* .brand sets its own size above, so a site name in text (no wordmark, no
+   logo) does not inherit the lockup's condensed one. */
+.site-header[data-condensed]:not([data-has-mark]) .brand {
+    font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .site-header[data-condense] .brand {
+        transition-property: gap, font-size;
+    }
+}
+
 /* Contact (src/pages/contact.astro, src/components/ContactForm.astro): the
    .net "sealed" form, verified-colored frames and Redaction entries. */
 .contact {
