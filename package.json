@@ -22,7 +22,7 @@
         "test:e2e:a11y": "playwright test --project=a11y",
         "prepare": "lefthook install || echo 'lefthook not installed (run mise install); git hooks skipped'",
         "test:push": "bun run lint && bun run test",
-        "lint:actions": "jactionlint --color",
+        "lint:actions": "arbitre --color",
         "audit": "bun audit --audit-level high --production",
         "test:e2e:lighthouse": "bun run build && unlighthouse-runner --dir dist/client",
         "check:voidflow": "voidflow check"
@@ -43,7 +43,7 @@
         "@playwright/test": "^1.64.0",
         "@socketsecurity/bun-security-scanner": "^1.1.3",
         "@tailwindcss/vite": "^4.3.3",
-        "@taraxvoid/voidflow": "^1.14.0",
+        "@taraxvoid/voidflow": "^1.17.0",
         "@types/bun": "^1.4.2",
         "npm-run-all2": "^9.0.3",
         "serve": "^14.2.6",
@@ -52,6 +52,7 @@
         "wrangler": "^4.149.0"
     },
     "overrides": {
+        "domutils": "^4.1.2",
         "ws": "^8.23.0",
         "miniflare": {
             "undici": "^8.0.0",
