@@ -35,12 +35,12 @@ test('the canonical host and unknown hosts are left alone', () => {
     ).toBeNull()
 })
 
-test('every redirect host is a Custom Domain in wrangler.jsonc', () => {
+// No routes at all means not cut over yet (#32).
+test('once there are routes, every redirect host is a Custom Domain', () => {
     const wrangler = JSON.parse(
         readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''),
     )
-    const domains = (wrangler.routes ?? []).map(
-        (r: { pattern: string }) => r.pattern,
-    )
+    if (!wrangler.routes) return
+    const domains = wrangler.routes.map((r: { pattern: string }) => r.pattern)
     for (const host of siteConfig.redirectHosts) expect(domains).toContain(host)
 })

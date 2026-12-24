@@ -172,6 +172,8 @@ jobs:
         with:
           env: prod
           command: deploy
+          # secrets.required in wrangler.jsonc
+          require-secrets: 'true'
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
 

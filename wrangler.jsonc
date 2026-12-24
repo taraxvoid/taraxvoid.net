@@ -19,6 +19,11 @@
         // submission.
         "TURNSTILE_HOSTNAMES": "taraxvoid.com,taraxvoid.net,taraxvoid.dev"
     },
+    // CI refuses to deploy while the worker lacks one of these
+    // (require-secrets in ci.yml).
+    "secrets": {
+        "required": ["EMDASH_ENCRYPTION_KEY", "TURNSTILE_SECRET"]
+    },
     // Cloudflare Email Sending, from siteConfig.mailFrom: Emdash's sign-in
     // links and invites, and contact-form messages. Onboard the sender
     // domain first (see README).
@@ -85,15 +90,10 @@
             }
         ]
     },
-    // Production hosts. Not live until cutover (#32): taraxvoid.com and
-    // taraxvoid.net are still Custom Domains of the old taraxvoid-net worker,
-    // so move them in the dashboard first or this deploy fails. .net and
-    // .dev 301 to .com in src/middleware.ts.
-    "routes": [
-        { "pattern": "taraxvoid.com", "custom_domain": true },
-        { "pattern": "taraxvoid.net", "custom_domain": true },
-        { "pattern": "taraxvoid.dev", "custom_domain": true }
-    ],
+    // No routes until cutover (#32), so merging deploys to workers.dev only.
+    // The cutover PR adds taraxvoid.com, .net and .dev as Custom Domains. A CI
+    // deploy takes a Custom Domain from whichever worker has it, without
+    // asking, so adding them here is what moves the live site.
     // Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
     // "worker_loaders": [{ "binding": "LOADER" }],
     // General maintenance cron trigger
