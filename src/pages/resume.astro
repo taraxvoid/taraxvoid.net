@@ -1,18 +1,9 @@
 ---
-import DossierRow from '../components/dossier/DossierRow.astro'
+import ResumeArticle from '../components/dossier/ResumeArticle.astro'
 import { resume } from '../data/resume'
 import Base from '../layouts/Base.astro'
 
 const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
-const { highlights = [] } = resume
-// "Category: items" lines, split so the category can be set in bold.
-const skills = resume.coreSkills.map((line) => {
-    const [, category, items] = line.match(/^([^:]+): (.+)$/) ?? []
-    return { category, items: items ?? line }
-})
-// Suggested save-as name, so a downloaded copy is identifiable on disk.
-const stamp = new Date().toISOString().slice(0, 10)
-const downloadName = (ext: string) => `resume_Tara-X-Void-${stamp}.${ext}`
 ---
 
 <Base
@@ -20,62 +11,5 @@ const downloadName = (ext: string) => `resume_Tara-X-Void-${stamp}.${ext}`
     description={resume.summary}
     canonical={canonical}
 >
-    <article class="resume">
-        <h1>Resume</h1>
-        <div class="resume-meta">
-            <DossierRow label="Based">{resume.location}</DossierRow>
-            <p class="resume-downloads">
-                <a href="/resume.pdf" download={downloadName('pdf')}>Download resume as PDF file (.pdf)</a>
-                <a href="/resume.md" download={downloadName('md')}>Download resume as Markdown file (.md)</a>
-            </p>
-        </div>
-
-        <p class="resume-summary">{resume.summary}</p>
-
-        {
-            highlights.length > 0 && (
-                <section aria-labelledby="highlights">
-                    <h2 id="highlights">Highlights</h2>
-                    <ul>{highlights.map((h) => <li>{h}</li>)}</ul>
-                </section>
-            )
-        }
-
-        <section aria-labelledby="skills">
-            <h2 id="skills">Core skills</h2>
-            <ul>
-                {skills.map(({ category, items }) => (
-                    <li>{category && <strong>{category}:</strong>} {items}</li>
-                ))}
-            </ul>
-        </section>
-
-        <section aria-labelledby="experience">
-            <h2 id="experience">Experience</h2>
-            {
-                resume.experience.map((job) => (
-                    <div class="resume-job">
-                        <div class="resume-job-head">
-                            <h3>{job.org}</h3>
-                            <span class="mono">{job.dates}</span>
-                        </div>
-                        <p class="resume-job-role">
-                            {job.role}, {job.location}
-                        </p>
-                        <ul>{job.highlights.map((h) => <li>{h}</li>)}</ul>
-                    </div>
-                ))
-            }
-        </section>
-
-        <section aria-labelledby="open-source">
-            <h2 id="open-source">Open source</h2>
-            <ul>{resume.openSource.map((item) => <li>{item}</li>)}</ul>
-        </section>
-
-        <section aria-labelledby="education">
-            <h2 id="education">Education</h2>
-            <p>{resume.education.school}, {resume.education.degree}</p>
-        </section>
-    </article>
+    <ResumeArticle resume={resume} path="/resume" />
 </Base>
