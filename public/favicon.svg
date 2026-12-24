@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>TXV</title>
-  <defs><clipPath id="c"><rect width="63" height="24"/></clipPath></defs>
-  <rect width="64" height="64" rx="12" fill="#6d28d9"/>
-  <g transform="translate(5 22.5) scale(0.9)" clip-path="url(#c)" fill="none" stroke="#fff" stroke-width="4.5">
-    <path d="M0 2.5H18M9 0V24"/>
-    <path d="M23 -1L42.5 25M42.5 -1L23 25"/>
-    <path d="M44.25 -1L53.625 24L63 -1" stroke-miterlimit="10"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>TXV</title><path fill="#6d28d9" d="M0 0H56L64 8V64H8L0 56Z"/><g fill="#fff" transform="translate(4 17.7) scale(0.1905 0.2857)"><path fill-rule="evenodd" d="M0 0L90 0L90 16L76 30L60 30L60 100L30 100L30 30L14 30L0 16ZM98 0L130 0L145 28L160 0L192 0L164 50L192 100L160 100L145 72L130 100L98 100L126 50ZM200 0L232 0L247 58L262 0L294 0L264 100L230 100Z"/></g></svg>
