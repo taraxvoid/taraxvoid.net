@@ -207,8 +207,9 @@ a:hover {
 /*
  * The logo (src/brand/taraxvoid.svg, drawn by src/lib/logo.ts). Condensed,
  * TARAXVOID closes up into TXV: X and V slide over to the T while the
- * letters between and after them are wiped away. Lengths inside the SVG are
- * its own units, 100 to the letter height: ARA takes 294 of them.
+ * letters between and after them, solid throughout, are wiped away at the
+ * X's edge. Lengths inside the SVG are its own units, 100 to the letter
+ * height: ARA takes 294 of them.
  */
 .brand-logo-svg {
     --logo-size: 1.75rem;
@@ -252,7 +253,6 @@ a:hover {
 
 .site-header[data-condensed] :is(.logo-ara, .logo-oid) {
     clip-path: inset(0 100% 0 0);
-    opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -262,9 +262,8 @@ a:hover {
 
     .site-header[data-condense] :is(.logo-ara, .logo-xv, .logo-oid) {
         transition:
-            transform 0.2s ease-out,
-            clip-path 0.2s ease-out,
-            opacity 0.2s ease-out;
+            transform var(--condense-time) var(--condense-ease),
+            clip-path var(--condense-time) var(--condense-ease);
     }
 }
 

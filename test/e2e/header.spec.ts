@@ -154,7 +154,7 @@ test.describe('motion preferences', () => {
         // Guards the test above: it must be able to fail.
         test('the header animates', async ({ page }) => {
             await page.goto('/')
-            expect(await navTransition(page)).toBe('0.2s')
+            expect(await navTransition(page)).toBe('0.3s')
         })
     })
 })
@@ -412,8 +412,9 @@ test.describe('the TARAXVOID logo', () => {
         await scrollTo(page, 900)
         await expect(header(page)).toHaveAttribute('data-condensed', '')
         await expect.poll(gap).toBeLessThan(4)
-        await expect(page.locator('.logo-ara')).toHaveCSS('opacity', '0')
-        await expect(page.locator('.logo-oid')).toHaveCSS('opacity', '0')
+        const wiped = 'inset(0px 100% 0px 0px)'
+        await expect(page.locator('.logo-ara')).toHaveCSS('clip-path', wiped)
+        await expect(page.locator('.logo-oid')).toHaveCSS('clip-path', wiped)
         // X and V fit inside the narrowed logo.
         const logo = await box('.brand-logo-svg')
         const xv = await box('.logo-xv')
