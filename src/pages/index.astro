@@ -4,6 +4,7 @@ import DossierRow from '../components/dossier/DossierRow.astro'
 import Pitch from '../components/dossier/Pitch.astro'
 import ProjectSections from '../components/dossier/ProjectSections.astro'
 import SectionHeading from '../components/dossier/SectionHeading.astro'
+import { resume } from '../data/resume'
 import Base from '../layouts/Base.astro'
 import { siteConfig } from '../site.config'
 
@@ -17,7 +18,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint)
 ---
 
 <Base
-    title={`${siteConfig.name} | Platform, DevEx & Security Engineer`}
+    title="Platform, DevEx & Security Engineer"
     description="Platform, DevEx and security engineer in Omaha: CI/CD, supply-chain security and guardrails for coding agents."
 >
     <h1 class="visually-hidden">{siteConfig.name}</h1>
@@ -28,6 +29,9 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint)
         </DossierRow>
         <DossierRow label="Specialty" emphasis>
             <span class="redaction-35">Developer Experience &amp; Security</span>
+        </DossierRow>
+        <DossierRow label="Based" emphasis>
+            <span class="redaction-35">{resume.location}</span>
         </DossierRow>
         <DossierRow label="Pronouns" emphasis>
             <span class="redaction-35 home-pronouns">xe/xem or she/her</span>
