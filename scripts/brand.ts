@@ -11,9 +11,17 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { brandFiles, drawWord } from '../src/lib/logo.ts'
 
-for (const [path, svg] of Object.entries(brandFiles())) {
-    writeFileSync(path, svg)
-}
+// Literal paths, not a loop: static analysis flags a non-literal
+// writeFileSync argument. test/unit/logo.test.ts fails if one is missing.
+const files = brandFiles()
+writeFileSync('src/brand/taraxvoid.svg', files['src/brand/taraxvoid.svg'])
+writeFileSync('brand/txv.svg', files['brand/txv.svg'])
+writeFileSync('brand/taraxvoid.svg', files['brand/taraxvoid.svg'])
+writeFileSync('brand/taraxvoid-com.svg', files['brand/taraxvoid-com.svg'])
+writeFileSync('brand/taraxvoid-net.svg', files['brand/taraxvoid-net.svg'])
+writeFileSync('brand/txv-sh.svg', files['brand/txv-sh.svg'])
+writeFileSync('brand/apple-touch-icon.svg', files['brand/apple-touch-icon.svg'])
+writeFileSync('public/favicon.svg', files['public/favicon.svg'])
 
 const card = readFileSync('brand/og.svg', 'utf8')
 writeFileSync(
