@@ -5,6 +5,11 @@ import Base from '../layouts/Base.astro'
 
 const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
 const { highlights = [] } = resume
+// "Category: items" lines, split so the category can be set in bold.
+const skills = resume.coreSkills.map((line) => {
+    const [, category, items] = line.match(/^([^:]+): (.+)$/) ?? []
+    return { category, items: items ?? line }
+})
 // Suggested save-as name, so a downloaded copy is identifiable on disk.
 const stamp = new Date().toISOString().slice(0, 10)
 const downloadName = (ext: string) => `resume_Tara-X-Void-${stamp}.${ext}`
@@ -38,7 +43,11 @@ const downloadName = (ext: string) => `resume_Tara-X-Void-${stamp}.${ext}`
 
         <section aria-labelledby="skills">
             <h2 id="skills">Core skills</h2>
-            <ul>{resume.coreSkills.map((s) => <li>{s}</li>)}</ul>
+            <ul>
+                {skills.map(({ category, items }) => (
+                    <li>{category && <strong>{category}:</strong>} {items}</li>
+                ))}
+            </ul>
         </section>
 
         <section aria-labelledby="experience">
