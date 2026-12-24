@@ -373,6 +373,38 @@ test.describe('with an SVG wordmark', () => {
     })
 })
 
+test.describe('the logo in parts', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('condensed, the folding parts close and the kept ones stay', async ({
+        page,
+    }) => {
+        await openTall(page)
+        const widths = (selector: string) =>
+            page
+                .locator(selector)
+                .evaluateAll((els) =>
+                    els.map((el) => el.getBoundingClientRect().width),
+                )
+        const kept = '.brand-part:not(.brand-part-fold)'
+        const folding = '.brand-part-fold'
+        expect(await widths(kept)).toHaveLength(3)
+        expect(Math.min(...(await widths(folding)))).toBeGreaterThan(10)
+
+        await scrollTo(page, 900)
+        await expect(header(page)).toHaveAttribute('data-condensed', '')
+        await expect
+            .poll(async () => Math.max(...(await widths(folding))))
+            .toBeLessThan(1)
+        expect(Math.min(...(await widths(kept)))).toBeGreaterThan(10)
+
+        await scrollTo(page, 600)
+        await expect
+            .poll(async () => Math.min(...(await widths(folding))))
+            .toBeGreaterThan(10)
+    })
+})
+
 test('between phone and full width, the links get their own row', async ({
     page,
 }) => {

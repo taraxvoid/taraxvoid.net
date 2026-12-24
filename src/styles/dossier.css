@@ -116,6 +116,10 @@
     --link: var(--ink);
     --border: var(--paper-line);
     --focus: light-dark(#6d28d9, #ffd479);
+
+    /* Condensed, the logo keeps its purple letters: txv. */
+    --brand-logo: var(--verified);
+    --brand-logo-fold: var(--ink);
 }
 
 body {

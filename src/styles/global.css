@@ -174,6 +174,43 @@ a {
     inline-size: auto;
 }
 
+/* header.logo: an SVG per part. Condensing closes the folding parts between
+   the kept ones, with the same grid track collapse as the wordmark. */
+.brand-parts {
+    display: flex;
+}
+
+.brand-part {
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr;
+    color: var(--brand-logo, currentColor);
+}
+
+.brand-part-fold {
+    color: var(--brand-logo-fold, currentColor);
+}
+
+.brand-part-inner {
+    min-inline-size: 0;
+    overflow: hidden;
+}
+
+.brand-part svg {
+    display: block;
+    block-size: 1.75rem;
+    inline-size: auto;
+}
+
+.site-header[data-condensed] .brand-part svg {
+    block-size: 1.25rem;
+}
+
+.site-header[data-condensed] .brand-part-fold {
+    grid-template-columns: 0fr;
+    opacity: 0;
+}
+
 .site-header[data-condensed] .brand-mark {
     block-size: 2rem;
 }
@@ -224,7 +261,11 @@ a {
         transition-property: block-size, margin;
     }
 
-    .site-header[data-condense] .brand-wordmark {
+    .site-header[data-condense] .brand-part svg {
+        transition: block-size 0.2s ease-out;
+    }
+
+    .site-header[data-condense] :is(.brand-wordmark, .brand-part-fold) {
         transition:
             grid-template-columns 0.2s ease-out,
             opacity 0.15s,

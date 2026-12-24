@@ -25,7 +25,7 @@ const switcher = switcherLinks(contexts, context, {
 })
 
 // Bundled at build time: a Worker has no filesystem to read src/ from.
-const wordmarkFiles = import.meta.glob<string>('/src/brand/*.svg', {
+const wordmarkFiles = import.meta.glob<string>('/src/brand/**/*.svg', {
     query: '?raw',
     import: 'default',
     eager: true,
@@ -36,6 +36,13 @@ const wordmarkSvg = resolveWordmark(wordmarkFiles, wordmark)
 const markSvg = mark.startsWith('/src/brand/')
     ? resolveWordmark(wordmarkFiles, mark)
     : ''
+// A context with its own wordmark shows that instead of the shared logo.
+const logoParts = wordmarkSvg
+    ? []
+    : siteConfig.header.logo.map(({ src, fold }) => ({
+          svg: resolveWordmark(wordmarkFiles, src),
+          fold,
+      }))
 ---
 
 {/*
@@ -82,7 +89,26 @@ const markSvg = mark.startsWith('/src/brand/')
                     <span class="brand-wordmark">
                         <span class="brand-wordmark-inner">
                             {
-                                wordmarkSvg ? (
+                                logoParts.length > 0 ? (
+                                    <span
+                                        class="brand-parts"
+                                        role="img"
+                                        aria-label={siteTitle}
+                                    >
+                                        {logoParts.map(({ svg, fold }) => (
+                                            <span
+                                                class:list={[
+                                                    'brand-part',
+                                                    fold && 'brand-part-fold',
+                                                ]}
+                                            >
+                                                <span class="brand-part-inner">
+                                                    <Fragment set:html={svg} />
+                                                </span>
+                                            </span>
+                                        ))}
+                                    </span>
+                                ) : wordmarkSvg ? (
                                     <span
                                         class="brand-logo brand-logo-svg"
                                         role="img"
