@@ -154,7 +154,7 @@ test.describe('motion preferences', () => {
         // Guards the test above: it must be able to fail.
         test('the header animates', async ({ page }) => {
             await page.goto('/')
-            expect(await navTransition(page)).toBe('0.3s')
+            expect(await navTransition(page)).toBe('0.35s')
         })
     })
 })

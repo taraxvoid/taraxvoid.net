@@ -83,9 +83,9 @@ a {
  */
 .site-header[data-condense] {
     /* One pace for everything that moves, so the logo and the bar around it
-       stay in step. */
-    --condense-time: 0.3s;
-    --condense-ease: ease-in-out;
+       stay in step (same as taraxvoid/voidsite#83). */
+    --condense-time: 0.35s;
+    --condense-ease: cubic-bezier(0.4, 0, 0.2, 1);
     position: sticky;
     top: 0;
     z-index: 5;
