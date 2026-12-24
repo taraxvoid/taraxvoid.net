@@ -1,0 +1,17 @@
+---
+import ResumeArticle from '../../components/dossier/ResumeArticle.astro'
+import { bayResume } from '../../data/resume-bay'
+import Base from '../../layouts/Base.astro'
+
+// The Bay Area variant. Reached by direct link only: /resume (Omaha) is the
+// one in the nav and llms.txt, since the two state different locations.
+const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
+---
+
+<Base
+    title="Resume (Bay Area)"
+    description={bayResume.summary}
+    canonical={canonical}
+>
+    <ResumeArticle resume={bayResume} path="/resume/bay" />
+</Base>

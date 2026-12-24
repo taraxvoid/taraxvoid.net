@@ -15,6 +15,7 @@ export const publicPaths = ({
     '/accessibility',
     // Site-specific pages (#32).
     '/resume',
+    '/resume/bay',
     '/status',
     ...(subProcessors ? ['/sub-processors'] : []),
     ...(contact ? ['/contact'] : []),

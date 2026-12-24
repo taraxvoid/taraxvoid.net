@@ -9,6 +9,7 @@ describe('publicPaths', () => {
             '/terms',
             '/accessibility',
             '/resume',
+            '/resume/bay',
             '/status',
         ])
     })

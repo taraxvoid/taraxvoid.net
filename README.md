@@ -58,9 +58,9 @@ aube exec playwright install chromium webkit
 - **Projects:** `src/data/projects.ts`
 - **Home page intro:** `src/pages/index.astro` and `src/components/dossier/Pitch.astro`
 - **Site details, legal pages and navigation:** `src/site.config.ts`
-- **Resume:** don't edit it here. `src/data/resume.json`, `public/resume.md` and `public/resume.pdf` are copied from the `taraxvoid/resumes` repo by the [vendor-resume workflow](.github/workflows/vendor-resume.yml), which opens a PR when they change.
+- **Resume:** don't edit it here. `src/data/resume.json`, `public/resume.md` and `public/resume.pdf` (Omaha), plus `src/data/resume-bay.json` and `public/resume/bay.{md,pdf}` (Bay Area), are copied from the `taraxvoid/resumes` repo by the [vendor-resume workflow](.github/workflows/vendor-resume.yml), which opens a PR when they change.
 
-The resume is published at `/resume`, `/resume.json`, `/resume.md` and `/resume.pdf`.
+The resume is published at `/resume`, `/resume.json`, `/resume.md` and `/resume.pdf`. The Bay Area version is at `/resume/bay`, with the same three extensions; nothing on the site links to it.
 
 ## Deployment
 
