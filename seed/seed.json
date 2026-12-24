@@ -1,0 +1,141 @@
+{
+    "$schema": "https://emdashcms.com/seed.schema.json",
+    "version": "1",
+    "meta": {
+        "name": "Starter",
+        "description": "A minimal EmDash starter with posts and pages",
+        "author": "EmDash"
+    },
+    "settings": {
+        "title": "Tara \\X/ Void",
+        "tagline": "Platform, DevEx and security engineer: CI/CD, supply-chain security and guardrails for coding agents."
+    },
+    "collections": [
+        {
+            "slug": "posts",
+            "label": "Posts",
+            "labelSingular": "Post",
+            "urlPattern": "/blog/{slug}",
+            "supports": [
+                "drafts",
+                "revisions",
+                "preview",
+                "scheduling",
+                "search",
+                "seo"
+            ],
+            "fields": [
+                {
+                    "slug": "title",
+                    "label": "Title",
+                    "type": "string",
+                    "required": true,
+                    "searchable": true
+                },
+                {
+                    "slug": "kind",
+                    "label": "Kind",
+                    "type": "select",
+                    "defaultValue": "post",
+                    "validation": {
+                        "options": ["snippet", "post"]
+                    }
+                },
+                {
+                    "slug": "summary",
+                    "label": "Summary (what it does, when to use it)",
+                    "type": "text",
+                    "required": true,
+                    "searchable": true,
+                    "validation": {
+                        "maxLength": 200
+                    }
+                },
+                {
+                    "slug": "run",
+                    "label": "Run (command or config to copy)",
+                    "type": "text"
+                },
+                {
+                    "slug": "run_lang",
+                    "label": "Run language",
+                    "type": "select",
+                    "defaultValue": "sh",
+                    "validation": {
+                        "options": ["sh", "fish", "ts", "json", "yaml", "toml"]
+                    }
+                },
+                {
+                    "slug": "content",
+                    "label": "Content",
+                    "type": "portableText",
+                    "searchable": true
+                },
+                {
+                    "slug": "featured_image",
+                    "label": "Featured Image",
+                    "type": "image"
+                }
+            ]
+        },
+        {
+            "slug": "pages",
+            "label": "Pages",
+            "labelSingular": "Page",
+            "urlPattern": "/{slug}",
+            "supports": ["drafts", "revisions", "preview", "search", "seo"],
+            "fields": [
+                {
+                    "slug": "title",
+                    "label": "Title",
+                    "type": "string",
+                    "required": true,
+                    "searchable": true
+                },
+                {
+                    "slug": "content",
+                    "label": "Content",
+                    "type": "portableText",
+                    "searchable": true
+                }
+            ]
+        }
+    ],
+    "taxonomies": [
+        {
+            "name": "category",
+            "label": "Categories",
+            "labelSingular": "Category",
+            "hierarchical": true,
+            "collections": ["posts"],
+            "terms": []
+        },
+        {
+            "name": "tag",
+            "label": "Tags",
+            "labelSingular": "Tag",
+            "hierarchical": false,
+            "collections": ["posts"],
+            "terms": []
+        }
+    ],
+    "menus": [
+        {
+            "name": "primary",
+            "label": "Primary Navigation",
+            "items": [
+                {
+                    "type": "custom",
+                    "label": "Resume",
+                    "url": "/resume"
+                },
+                {
+                    "type": "custom",
+                    "label": "Contact",
+                    "url": "/contact"
+                }
+            ]
+        }
+    ],
+    "widgetAreas": []
+}

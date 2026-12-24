@@ -1,34 +1,23 @@
-import { devices } from '@playwright/test'
-import { definePreviewConfig } from '@taraxvoid/voidflow/playwright'
+import {
+    defaultProjects,
+    definePreviewConfig,
+} from '@taraxvoid/voidflow/playwright'
 
-export default definePreviewConfig({
-    ciPort: 8787,
-    timeout: 60_000,
-    projects: [
-        {
-            name: 'mobile-chrome',
-            use: devices['Pixel 7'],
-            testIgnore: /a11y\.spec\.ts/,
-        },
-        {
-            name: 'desktop-chrome',
-            use: devices['Desktop Chrome'],
-            testIgnore: /a11y\.spec\.ts/,
-        },
-        {
-            name: 'mobile-safari',
-            use: devices['iPhone 16'],
-            testIgnore: /a11y\.spec\.ts/,
-        },
-        {
-            name: 'desktop-safari',
-            use: devices['Desktop Safari'],
-            testIgnore: /a11y\.spec\.ts/,
-        },
-        {
-            name: 'a11y',
-            use: devices['Pixel 7'],
-            testMatch: /a11y\.spec\.ts/,
-        },
-    ],
-})
+// In the Claude sandbox voidflow runs Chromium --single-process, which dies
+// when a worker opens a second BrowserContext. Changing javaScriptEnabled
+// forces one, so give the "without JavaScript" blocks their own projects
+// (and with them their own workers).
+const NO_JS = /without JavaScript/
+const sandboxed = !process.env.CI && process.env.SANDBOX_RUNTIME === '1'
+const projects = sandboxed
+    ? defaultProjects.flatMap((p) => [
+          { ...p, grepInvert: NO_JS },
+          { ...p, name: `${p.name}-no-js`, grep: NO_JS },
+      ])
+    : defaultProjects
+
+// scripts/test-editor-e2e.sh fixes the port to match the origin it bakes into
+// the build, and the helper only reads PLAYWRIGHT_TEST_PORT outside CI.
+const ciPort = Number(process.env.PLAYWRIGHT_TEST_PORT ?? 4242)
+
+export default definePreviewConfig({ runner: 'aube', ciPort, projects })

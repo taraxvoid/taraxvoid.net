@@ -1,0 +1,62 @@
+---
+import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from 'emdash'
+import { Image, PortableText } from 'emdash/ui'
+import BlogArticle from '../../components/blog/BlogArticle.astro'
+import Base from '../../layouts/Base.astro'
+import { articleSchema, toBlogEntry } from '../../lib/blog'
+import { contextSiteName } from '../../lib/discovery'
+import { siteConfig } from '../../site.config'
+import { resolveStarterSiteIdentity } from '../../utils/site-identity'
+
+const slug = decodeSlug(Astro.params.slug)
+if (!slug) return Astro.rewrite('/404')
+
+const { entry: post, cacheHint } = await getEmDashEntry('posts', slug)
+if (!post) return Astro.rewrite('/404')
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint)
+
+const entry = toBlogEntry({ id: slug, data: post.data })
+// On a multi-context site the SEO suffix names the request context.
+const { siteTitle } = contextSiteName(
+    resolveStarterSiteIdentity(await getSiteSettings()),
+    Astro.locals.context,
+    Astro.locals.contexts,
+)
+const seo = getSeoMeta(post, {
+    siteTitle,
+    siteUrl: Astro.url.origin,
+    path: Astro.url.pathname.replace(/\/$/, ''),
+})
+---
+
+<Base
+    title={seo.title}
+    pageTitle={seo.ogTitle}
+    description={seo.description || entry.summary}
+    canonical={seo.canonical}
+    image={seo.ogImage}
+    content={{ collection: 'posts', id: post.data.id, slug }}
+    jsonLd={[articleSchema(entry, siteConfig.url, siteConfig.entity)]}
+>
+    <link
+        slot="head"
+        rel="alternate"
+        type="text/markdown"
+        href={`/blog/${slug}.md`}
+    />
+    <BlogArticle
+        entry={entry}
+        edit={{ title: post.edit.title, summary: post.edit.summary }}
+    >
+        {
+            post.data.featured_image && (
+                <div {...post.edit.featured_image}>
+                    <Image image={post.data.featured_image} />
+                </div>
+            )
+        }
+        <div {...post.edit.content}>
+            <PortableText value={post.data.content} />
+        </div>
+    </BlogArticle>
+</Base>

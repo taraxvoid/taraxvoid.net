@@ -1,0 +1,12 @@
+---
+// The red-pen tick used for pitch proofs and project notes.
+interface Props {
+    size?: number
+}
+
+const { size = 13 } = Astro.props
+---
+
+<svg class="check" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polyline points="20 6 9 17 4 12"></polyline>
+</svg>

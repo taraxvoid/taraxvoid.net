@@ -1,0 +1,15 @@
+---
+interface Props {
+    label: string
+    /** Larger Redaction label, for the summary block on the home page. */
+    emphasis?: boolean
+}
+
+const { label, emphasis = false } = Astro.props
+---
+
+<div class="dossier-row" data-emphasis={emphasis ? '' : undefined}>
+    <span class="dossier-row-label">{label}</span>
+    <span class="dossier-row-leader" aria-hidden="true"></span>
+    <div class="dossier-row-value"><slot /></div>
+</div>

@@ -1,0 +1,130 @@
+{
+    "version": 1,
+    "generatedAt": "2026-10-06T15:55:02.819Z",
+    "windowDays": 30,
+    "repos": {
+        "public": [
+            {
+                "name": "taraxvoid/voidflow",
+                "url": "https://github.com/taraxvoid/voidflow",
+                "delivery": {
+                    "deploys": 94,
+                    "deploysPerWeek": 21.93,
+                    "leadTime": {
+                        "median": 460,
+                        "p90": 7187,
+                        "samples": 55
+                    },
+                    "changeFailureRate": {
+                        "rate": 0.0105,
+                        "failed": 1,
+                        "total": 95
+                    },
+                    "timeToRestore": {
+                        "median": 45,
+                        "p90": 45,
+                        "samples": 1,
+                        "currentlyRed": 0
+                    },
+                    "ciDuration": {
+                        "median": 18,
+                        "p90": 27,
+                        "samples": 231
+                    }
+                }
+            }
+        ],
+        "privateCount": 3
+    },
+    "delivery": {
+        "deploys": 94,
+        "deploysPerWeek": 21.93,
+        "leadTime": {
+            "median": 460,
+            "p90": 7187,
+            "samples": 55
+        },
+        "changeFailureRate": {
+            "rate": 0.0105,
+            "failed": 1,
+            "total": 95
+        },
+        "timeToRestore": {
+            "median": 45,
+            "p90": 45,
+            "samples": 1,
+            "currentlyRed": 0
+        },
+        "ciDuration": {
+            "median": 18,
+            "p90": 27,
+            "samples": 231
+        }
+    },
+    "supplyChain": {
+        "renovateMerged": 0,
+        "renovateTimeOpen": {
+            "median": null,
+            "p90": null,
+            "samples": 0
+        },
+        "pinnedRefs": {
+            "pinned": 25,
+            "total": 25,
+            "rate": 1
+        },
+        "findings": {
+            "zizmor": null,
+            "gitleaks": null
+        }
+    },
+    "uptime": [
+        {
+            "name": "taraxvoid.com",
+            "url": "https://taraxvoid.com/",
+            "up": true,
+            "status": 200,
+            "latencyMs": 84,
+            "checkedAt": "2026-10-06T15:55:02.819Z",
+            "uptime24h": 1,
+            "uptime30d": 0.9995
+        },
+        {
+            "name": "example.org",
+            "url": "https://example.org/",
+            "up": false,
+            "status": 503,
+            "latencyMs": 40,
+            "checkedAt": "2026-10-06T15:55:02.819Z",
+            "uptime24h": 0.98,
+            "uptime30d": 0.9971
+        }
+    ],
+    "warnings": ["1 private repository could not be read"],
+    "spend": {
+        "version": 1,
+        "generatedAt": "2026-10-06T12:00:00.000Z",
+        "stale": false,
+        "tiers": [
+            {
+                "id": "tier0",
+                "dayUsed": 0.04,
+                "monthUsed": 0.11
+            },
+            {
+                "id": "tier1",
+                "dayUsed": 0.31,
+                "monthUsed": 0.42
+            }
+        ],
+        "allowlistsInSync": true,
+        "creditLow": false,
+        "cards": {
+            "total": 3,
+            "merchantLocked": 3,
+            "capped": 3,
+            "capCoversGuardrails": null,
+            "declines30d": 0
+        }
+    }
+}

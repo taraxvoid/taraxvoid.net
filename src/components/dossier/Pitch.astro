@@ -1,0 +1,46 @@
+---
+import Check from './Check.astro'
+import SectionHeading from './SectionHeading.astro'
+
+// The case for hiring, above the fold. Every claim here is drawn from the
+// vendored resume (src/data/resume.json); keep them in step when it changes.
+const proofs = [
+    {
+        claim: 'Cut staging builds from 6 hours to 20 minutes, for 7 product teams',
+        source: '@Lindsay',
+    },
+    {
+        claim: 'Shipped a secure-by-default Go library that blocks SSRF in Synthetics',
+        source: '@Datadog',
+    },
+    {
+        claim: 'Contributed to STIX and wrote mitigations for ATT&CK',
+        source: '@MITRE',
+    },
+]
+---
+
+<section class="pitch" aria-labelledby="whoami">
+    <SectionHeading id="whoami">About Me</SectionHeading>
+    <p class="pitch-lede">
+        I build CI/CD and security guardrails that developers and coding agents
+        want to use.
+    </p>
+    <p class="pitch-lede">
+        15 years in security and production operations, including Datadog,
+        Salesforce, Yahoo, Tile and MITRE.
+    </p>
+    <ul class="pitch-proofs">
+        {
+            proofs.map((proof) => (
+                <li>
+                    <Check size={15} />
+                    <span>
+                        {proof.claim}{' '}
+                        <span class="mono pitch-source">{proof.source}</span>
+                    </span>
+                </li>
+            ))
+        }
+    </ul>
+</section>

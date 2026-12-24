@@ -1,0 +1,179 @@
+---
+import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from 'emdash'
+import { createPublicPageContext } from 'emdash/page'
+import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui'
+import ConsentBanner from '../components/ConsentBanner.astro'
+import Footer from '../components/Footer.astro'
+import HeadMeta from '../components/HeadMeta.astro'
+import PostHog from '../components/PostHog.astro'
+import SiteHeader from '../components/SiteHeader.astro'
+import { contextAnalytics, posthogHost } from '../lib/analytics'
+import { withBlogLink } from '../lib/blog'
+import { hasEntries } from '../lib/blog-data'
+import { contextOrigin } from '../lib/context'
+import { analyticsCsp } from '../lib/csp'
+import { contextIdentity, contextSiteName } from '../lib/discovery'
+import { posthogSnippetHash } from '../lib/posthog-snippet'
+import { businessSchema, toJsonLdScript } from '../lib/structured-data'
+import { siteConfig } from '../site.config'
+import '../styles/global.css'
+import '../styles/dossier.css'
+import { resolveStarterSiteIdentity } from '../utils/site-identity'
+
+interface Props {
+    title: string
+    pageTitle?: string | null
+    description?: string | null
+    image?: string | null
+    canonical?: string | null
+    /** Pass content reference for plugin page contributions on content pages */
+    content?: { collection: string; id: string; slug?: string | null }
+    /** Extra JSON-LD for this page (e.g. faqSchema()); the business is always included. */
+    jsonLd?: unknown[]
+}
+
+const {
+    title,
+    pageTitle,
+    description,
+    image,
+    canonical,
+    content,
+    jsonLd = [],
+} = Astro.props
+// The request's context (src/middleware.ts). On a multi-context site it
+// names the page, the JSON-LD and og:site_name; one context changes nothing.
+const { context, contexts, production } = Astro.locals
+const multiContext = contexts.length > 1
+// The CSP allows the analytics that can run here, and no others.
+const analytics = contextAnalytics(context)
+const csp = analyticsCsp(analytics, posthogHost)
+if (analytics.posthog && posthogSnippetHash) {
+    Astro.csp?.insertScriptHash(posthogSnippetHash)
+}
+for (const source of csp.scripts) Astro.csp?.insertScriptResource(source)
+for (const directive of csp.directives) {
+    Astro.csp?.insertDirective(
+        directive as Parameters<
+            NonNullable<typeof Astro.csp>['insertDirective']
+        >[0],
+    )
+}
+const structuredData = [
+    businessSchema(contextIdentity(siteConfig, context, contexts)),
+    ...jsonLd.filter(Boolean),
+]
+const [settingsResult, menuResult, blog] = await Promise.all([
+    getSiteSettingsWithCacheHint(),
+    getMenuWithCacheHint('primary'),
+    hasEntries(),
+])
+if (Astro.cache?.enabled) {
+    Astro.cache.set(settingsResult.cacheHint)
+    Astro.cache.set(menuResult.cacheHint)
+    if (blog.cacheHint) Astro.cache.set(blog.cacheHint)
+}
+
+const identity = resolveStarterSiteIdentity(settingsResult.data)
+const { siteLogo } = identity
+const { siteTitle, siteTagline } = contextSiteName(identity, context, contexts)
+const titleIncludesSiteName =
+    title === siteTitle ||
+    title.endsWith(` | ${siteTitle}`) ||
+    title.endsWith(` - ${siteTitle}`)
+const fullTitle = titleIncludesSiteName ? title : `${title} - ${siteTitle}`
+const pageDescription = description ?? siteTagline
+// Site-specific (#32): the header nav comes from site.config.ts, so it is
+// the same on every database; the Emdash 'primary' menu is the fallback.
+// Blog joins it once an entry is published.
+const menu = siteConfig.header.nav.length
+    ? { items: withBlogLink(siteConfig.header.nav, blog.any) }
+    : menuResult.data
+
+const pageCtx = createPublicPageContext({
+    Astro,
+    kind: content ? 'content' : 'custom',
+    pageType: 'website',
+    title: fullTitle,
+    pageTitle: pageTitle ?? title,
+    description: pageDescription,
+    canonical,
+    // Site-specific (#32): the TXV social card (brand/og.svg) by default.
+    image: image ?? new URL('/og.png', siteConfig.url).href,
+    content,
+    siteName: siteTitle,
+    siteUrl: multiContext
+        ? contextOrigin(Astro.url, context, production)
+        : undefined,
+})
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{fullTitle}</title>
+		<HeadMeta />
+		<link rel="preload" href="/fonts/redaction/Redaction20-Regular.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/redaction/Redaction35-Regular.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/spectral/spectral-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		{!context.indexable && <meta name="robots" content="noindex" />}
+		<PostHog />
+		{
+			structuredData.map((data) => (
+				<script
+					type="application/ld+json"
+					is:inline
+					set:html={toJsonLdScript(data)}
+				/>
+			))
+		}
+		<slot name="head" />
+		{
+			blog.any && (
+				<link
+					rel="alternate"
+					type="application/rss+xml"
+					title={`${siteTitle} blog`}
+					href="/blog/rss.xml"
+				/>
+			)
+		}
+		<EmDashHead page={pageCtx} />
+	</head>
+	<body>
+		<EmDashBodyStart page={pageCtx} />
+
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<div class="sheet">
+			<SiteHeader siteTitle={siteTitle} siteLogo={siteLogo} menu={menu}>
+				<slot name="header-actions" slot="actions" />
+				<a
+					slot="actions"
+					class="header-handle"
+					href="https://github.com/taraxvoid"
+					target="_blank"
+					rel="noopener noreferrer me"
+					aria-label="taraxvoid on GitHub"
+				>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+					<span>taraxvoid</span>
+				</a>
+			</SiteHeader>
+
+			<main id="main">
+				<slot />
+			</main>
+
+			<Footer />
+		</div>
+		<ConsentBanner />
+
+		<EmDashBodyEnd page={pageCtx} />
+	</body>
+</html>

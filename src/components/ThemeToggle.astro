@@ -1,97 +1,72 @@
 ---
+const options = [
+    { value: 'system', label: 'System' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+]
 ---
 
-{
-    /* Hidden until the script runs: without JS a dead control would be worse
-    than none, and the site already follows the browser preference.
-    Which icon shows is pure CSS (resolved scheme), so there is no flash. */
-}
-<button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle color theme" hidden>
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="5"></circle>
-        <path d="M12 7a5 5 0 0 0 0 10z" fill="currentColor"></path>
-        <path d="M12 1.5v2M12 20.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M1.5 12h2M20.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"></path>
-    </svg>
-</button>
-
-<style is:global>
-    .theme-toggle {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        /* Sized to match Resume (text-sm line + py-2 + 1px borders). Stretching
-           to the row with aspect-ratio instead let WebKit size the button from
-           the SVG's 300px default width, ballooning the whole header. */
-        flex: none;
-        width: calc(2.25rem + 2px);
-        height: calc(2.25rem + 2px);
-        padding: 0;
-        border: 1px solid var(--color-ink);
-        border-radius: 50%;
-        /* Outlined circle so it reads as a light switch rather than another
-           nav link. */
-        background: transparent;
-        color: var(--color-ink);
-        cursor: pointer;
+{/* Hidden until the script runs: without JS a dead control would be worse
+    than none, and the site already follows the browser preference. */}
+<fieldset class="theme-toggle" data-theme-toggle hidden>
+    <legend>Color theme</legend>
+    {
+        options.map((o) => (
+            <label>
+                <input type="radio" name="theme" value={o.value} />
+                {o.label}
+            </label>
+        ))
     }
-    .theme-toggle[hidden] {
-        display: none;
-    }
-    /* Hover only on real pointers: on touch, :hover sticks after a tap and
-       leaves the button looking selected. */
-    @media (hover: hover) {
-        .theme-toggle:hover {
-            background: var(--color-ink);
-            color: var(--color-paper);
-        }
-    }
-    .theme-toggle:focus-visible {
-        outline: 3px solid var(--color-focus);
-        outline-offset: 2px;
-    }
-    /* Half-filled sun shows the current theme and flips (filled half moves
-       to the other side) in dark. No data-theme means "system", so follow
-       the media query. */
-    .theme-toggle .icon {
-        width: 1.125rem;
-        height: 1.125rem;
-        transition: transform 0.2s ease;
-    }
-    @media (prefers-color-scheme: dark) {
-        :root:not([data-theme='light']) .theme-toggle .icon {
-            transform: scaleX(-1);
-        }
-    }
-    :root[data-theme='dark'] .theme-toggle .icon {
-        transform: scaleX(-1);
-    }
-</style>
+</fieldset>
 
 <script>
-    import { applyPreference, readStoredPreference, resolveTheme, writeStoredPreference } from '../lib/theme';
-    import { safeStorage, syncThemeColor } from '../lib/theme-client';
+    import {
+        applyPreference,
+        parsePreference,
+        readStoredPreference,
+        themeColorFor,
+        writeStoredPreference,
+    } from "../lib/theme";
+    import type { ResolvedTheme, ThemePreference } from "../lib/theme";
 
-    const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    function labelFor(button: HTMLButtonElement) {
-        const resolved = resolveTheme(readStoredPreference(safeStorage()), systemDark());
-        button.setAttribute('aria-label', resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    function safeStorage(): Storage | null {
+        try {
+            return window.localStorage;
+        } catch {
+            return null;
+        }
     }
 
-    const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-    if (button) {
-        labelFor(button);
-        button.hidden = false;
-        button.addEventListener('click', () => {
-            const current = resolveTheme(readStoredPreference(safeStorage()), systemDark());
-            const next = current === 'dark' ? 'light' : 'dark';
-            // Landing back on what the browser prefers returns to "system",
-            // so the site keeps following the OS until you pick against it.
-            const preference = next === resolveTheme('system', systemDark()) ? 'system' : next;
+    function syncThemeColor(preference: ThemePreference) {
+        for (const meta of document.querySelectorAll<HTMLMetaElement>(
+            'meta[name="theme-color"]',
+        )) {
+            meta.content = themeColorFor(
+                preference,
+                meta.dataset.scheme as ResolvedTheme,
+            );
+        }
+    }
+
+    const toggle = document.querySelector<HTMLFieldSetElement>(
+        "[data-theme-toggle]",
+    );
+    if (toggle) {
+        const inputs = [
+            ...toggle.querySelectorAll<HTMLInputElement>('input[name="theme"]'),
+        ];
+        const current = readStoredPreference(safeStorage());
+        for (const input of inputs) input.checked = input.value === current;
+        toggle.hidden = false;
+
+        toggle.addEventListener("change", (event) => {
+            const preference = parsePreference(
+                (event.target as HTMLInputElement).value,
+            );
             applyPreference(document.documentElement, preference);
             writeStoredPreference(safeStorage(), preference);
             syncThemeColor(preference);
-            labelFor(button);
         });
     }
 </script>

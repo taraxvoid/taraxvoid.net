@@ -1,0 +1,47 @@
+---
+import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from 'emdash'
+import { PortableText } from 'emdash/ui'
+import Base from '../layouts/Base.astro'
+import { contextSiteName } from '../lib/discovery'
+import { resolveStarterSiteIdentity } from '../utils/site-identity'
+
+const slug = decodeSlug(Astro.params.slug)
+
+if (!slug) {
+    return Astro.redirect('/404')
+}
+
+const { entry: page, cacheHint } = await getEmDashEntry('pages', slug)
+
+if (!page) {
+    return Astro.redirect('/404')
+}
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint)
+// On a multi-context site the SEO suffix names the request context.
+const { siteTitle } = contextSiteName(
+    resolveStarterSiteIdentity(await getSiteSettings()),
+    Astro.locals.context,
+    Astro.locals.contexts,
+)
+
+const seo = getSeoMeta(page, {
+    siteTitle,
+    siteUrl: Astro.url.origin,
+    path: Astro.url.pathname.replace(/\/$/, ''),
+})
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description}
+	canonical={seo.canonical}
+	content={{ collection: "pages", id: page.data.id, slug }}
+>
+	<article>
+		<h1 {...page.edit.title}>{page.data.title}</h1>
+
+		<PortableText value={page.data.content} />
+	</article>
+</Base>

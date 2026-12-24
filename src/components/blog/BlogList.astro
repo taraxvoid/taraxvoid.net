@@ -1,0 +1,67 @@
+---
+import { type BlogEntry, groupByMonth, isoDay, type Kind } from '../../lib/blog'
+import SectionHeading from '../dossier/SectionHeading.astro'
+import RunBlock from './RunBlock.astro'
+
+interface Props {
+    /** Newest first, unfiltered. */
+    entries: BlogEntry[]
+    kind?: Kind | null
+}
+
+const { entries, kind = null } = Astro.props
+const shown = kind ? entries.filter((e) => e.kind === kind) : entries
+const filters = [
+    { label: 'All', href: '/blog', current: kind === null },
+    {
+        label: 'Snippets',
+        href: '/blog?kind=snippet',
+        current: kind === 'snippet',
+    },
+    { label: 'Posts', href: '/blog?kind=post', current: kind === 'post' },
+]
+---
+
+<div class="blog">
+    <h1>Blog</h1>
+    <nav class="blog-filter" aria-label="Filter entries">
+        {
+            filters.map((f) => (
+                <a href={f.href} aria-current={f.current ? 'page' : undefined}>
+                    {f.label}
+                </a>
+            ))
+        }
+    </nav>
+    {shown.length === 0 && <p>Nothing of that kind yet.</p>}
+    {
+        groupByMonth(shown).map((month) => (
+            <section>
+                <SectionHeading>{month.label}</SectionHeading>
+                <ul class="blog-list">
+                    {month.entries.map((e) => (
+                        <li class="blog-item" data-kind={e.kind}>
+                            <p class="blog-meta mono">
+                                {e.published && (
+                                    <time datetime={e.published.toISOString()}>
+                                        {isoDay(e.published)}
+                                    </time>
+                                )}
+                                <span class="stamp">{e.kind}</span>
+                            </p>
+                            <div>
+                                <h3>
+                                    <a href={`/blog/${e.slug}`}>{e.title}</a>
+                                </h3>
+                                {e.summary && <p>{e.summary}</p>}
+                                {e.kind === 'snippet' && e.run && (
+                                    <RunBlock run={e.run} lang={e.runLang} />
+                                )}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        ))
+    }
+</div>

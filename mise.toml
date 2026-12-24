@@ -1,10 +1,12 @@
-# Written by voidflow v1.5.0: https://www.npmjs.com/package/@taraxvoid/voidflow
-# Set up a repo the same way: npx @taraxvoid/voidflow init --kind site
 [tools]
-lefthook = "2.3.3"
-gitleaks = "8.30.1"
+# Package manager. `packageManager` in package.json pins the exact version
+# (aube re-execs it); this only bootstraps aube, so keep the two in step.
+# Node comes from devEngines.runtime (aube resolves it, mise downloads it).
+aube = "2.7.0"
+# Used by the pre-commit hook (scripts/lint-actions.sh). arbitre matches
+# the version CI downloads; shellcheck is what arbitre runs on `run:` steps.
 arbitre = "3.1.0"
-bun = "1.5.0"
-node = "26.15.1"
-# Used by arbitre to check `run:` scripts.
+# Git hooks (lefthook.yml); the hook set itself comes from voidflow.
+lefthook = "2.3.3"
+# Used by lint:actions (actionlint runs shellcheck on workflow scripts).
 shellcheck = "0.11.0"

@@ -1,75 +1,66 @@
-import { execSync } from 'node:child_process'
 import cloudflare from '@astrojs/cloudflare'
-import sitemap from '@astrojs/sitemap'
-import tailwindcss from '@tailwindcss/vite'
+import react from '@astrojs/react'
+import { d1, r2 } from '@emdash-cms/cloudflare'
+import { cloudflareEmail } from '@emdash-cms/cloudflare/plugins'
 import { defineConfig } from 'astro/config'
-
-// Resolved here (plain Node) because page frontmatter runs in the workerd
-// runner, which has no child_process.
-let gitSha = ''
-try {
-    gitSha = execSync('git rev-parse HEAD', {
-        stdio: ['ignore', 'pipe', 'ignore'],
-    })
-        .toString()
-        .trim()
-} catch {
-    // no git context at build time (e.g. a source tarball); keep the fallback
-}
-
-const gitRev = gitSha ? gitSha.slice(0, 7) : 'unknown'
+import emdash from 'emdash/astro'
+import pkg from './package.json' with { type: 'json' }
+import { cspConfig } from './src/lib/csp.ts'
+import { newsletterSignup } from './src/plugins/newsletter-signup/descriptor.ts'
+import { siteConfig } from './src/site.config.ts'
 
 export default defineConfig({
-    site: 'https://taraxvoid.net',
-    output: 'static',
-    security: {
-        // Hash-based CSP, emitted as a <meta> on each page. Directives a meta
-        // tag cannot carry (frame-ancestors) live in public/_headers.
-        csp: {
-            algorithm: 'SHA-256',
-            scriptDirective: {
-                resources: [
-                    "'self'",
-                    // Turnstile, and Cloudflare's web analytics beacon.
-                    'https://challenges.cloudflare.com',
-                    'https://static.cloudflareinsights.com',
-                ],
-            },
-            styleDirective: {
-                // The pages and the contact script set style attributes.
-                resources: [
-                    "'self'",
-                    { resource: "'unsafe-inline'", kind: 'attribute' },
-                ],
-            },
-            directives: [
-                "default-src 'self'",
-                "img-src 'self' data:",
-                "font-src 'self'",
-                "connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com",
-                'frame-src https://challenges.cloudflare.com',
-                "object-src 'none'",
-                "base-uri 'self'",
-                "form-action 'self'",
+    output: 'server',
+    adapter: cloudflare(),
+    // Astro 7 defaults to JSX whitespace rules, which delete the space when a
+    // line breaks next to an element or {expression}. Biome rewraps lines, so
+    // words ran together. HTML rules keep it.
+    compressHTML: true,
+    // Public pages only: Emdash sets its own policy on /_emdash (#36).
+    security: { csp: cspConfig },
+    // No markdown here, and Shiki's inline styles don't suit the policy.
+    markdown: { syntaxHighlight: false },
+    // URLs the old taraxvoid.net site published (#32), so old links and
+    // search-console sitemap registrations keep landing somewhere.
+    redirects: {
+        // The starter's blog lived at /posts.
+        '/posts': { status: 301, destination: '/blog' },
+        '/posts/[slug]': { status: 301, destination: '/blog/[slug]' },
+        '/activities': { status: 301, destination: '/' },
+        '/sitemap-index.xml': { status: 301, destination: '/sitemap.xml' },
+    },
+    image: {
+        layout: 'constrained',
+        responsiveStyles: true,
+    },
+    integrations: [
+        react(),
+        emdash({
+            database: d1({ binding: 'DB', session: 'auto' }),
+            storage: r2({ binding: 'MEDIA' }),
+            // Sign-in links and invites, over the EMAIL send_email binding.
+            plugins: [
+                cloudflareEmail({
+                    from: { email: siteConfig.mailFrom, name: siteConfig.name },
+                    replyTo: siteConfig.contactEmail,
+                }),
+                // The "Newsletter signup" editor block: offered while the
+                // newsletter is on, rendered (as nothing) either way.
+                newsletterSignup({ offerBlock: siteConfig.newsletter.enabled }),
             ],
-        },
-    },
-    prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
+        }),
+    ],
+    devToolbar: { enabled: false },
     vite: {
+        // Shown on the legal pages. CI sets GIT_SHA; local builds say 'dev'.
         define: {
-            __GIT_REV__: JSON.stringify(gitRev),
-            __GIT_SHA__: JSON.stringify(gitSha),
-        },
-        plugins: [tailwindcss()],
-        optimizeDeps: {
-            // Missing from the adapter's prebundle list; discovering them late
-            // triggers a mid-startup re-optimize that crashes the dev runner.
-            include: ['astro/app/manifest', 'astro/logger/json'],
+            __BUILD_VERSION__: JSON.stringify(pkg.version),
+            __BUILD_DATE__: JSON.stringify(
+                new Date().toISOString().slice(0, 10),
+            ),
+            __BUILD_SHA__: JSON.stringify(
+                (process.env.GIT_SHA ?? 'dev').slice(0, 7),
+            ),
         },
     },
-    redirects: { '/contact': '/#contact', '/activities': '/' },
-    integrations: [sitemap()],
-    adapter: cloudflare({
-        imageService: 'passthrough',
-    }),
 })
