@@ -1,10 +1,10 @@
 # Brand files
 
-`scripts/build-brand.ts` draws the logo and writes the SVGs made from it.
+`scripts/build-brand.ts` draws the logo and the SVGs made from it.
 Change a letter there, then run:
 
 ```sh
-node scripts/build-brand.ts
+aube exec vitest run test/unit/brand.test.ts -u
 ```
 
 Three files in `public/` are rendered from those SVGs by hand:

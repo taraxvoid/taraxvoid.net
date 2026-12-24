@@ -8,10 +8,11 @@ const read = (path: string) =>
     readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
 
 describe('brand files', () => {
-    it.each(Object.entries(brandFiles()))(
+    // To write them after a change: see brand/README.md.
+    it.each(brandFiles())(
         '%s matches scripts/build-brand.ts',
-        (path, content) => {
-            expect(read(path)).toBe(content)
+        async (path, content) => {
+            await expect(content).toMatchFileSnapshot(`../../${path}`)
         },
     )
 })
