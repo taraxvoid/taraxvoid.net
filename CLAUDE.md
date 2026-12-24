@@ -32,6 +32,7 @@ taraxvoid.com (canonical) on the voidsite template; taraxvoid.net and taraxvoid.
 - **Resume** is vendored from taraxvoid/resumes (Omaha: `src/data/resume.json`, `public/resume.{md,pdf}`; Bay Area: `src/data/resume-bay.json`, `public/resume/bay.{md,pdf}`, served at `/resume/bay` and deliberately unlinked). Never edit by hand; `vendor-resume.yml` opens the PR.
 - **Status** comes from voidlight's `/status.json` (`siteConfig.statusUrl`), fetched server-side; must degrade, never throw.
 - **Blog** is Emdash's `posts` collection (fields in `seed/seed.json`: kind, summary, optional runnable command). Each entry is also served as markdown (`/blog/<slug>.md`) and in `/blog/rss.xml`; `llms.txt` lists them. With nothing published there is no Blog link, `/blog` is a 404 and the feed is off, so browser specs use the fixture at `/e2e/blog`.
+- **Logo** is drawn by `src/lib/logo.ts`. Never edit the SVGs in `brand/`, `src/brand/` or `public/favicon.svg` by hand: run `node scripts/brand.ts` (its header says how the PNG and ICO files are rendered). Condensing closes TARAXVOID up into TXV in `dossier.css`.
 - **Redaction fonts** (`public/fonts/redaction`) are licensed to the taraxvoid domain only: never copy them into voidsite or any other repo.
 
 ## Layout

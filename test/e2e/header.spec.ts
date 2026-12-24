@@ -154,7 +154,7 @@ test.describe('motion preferences', () => {
         // Guards the test above: it must be able to fail.
         test('the header animates', async ({ page }) => {
             await page.goto('/')
-            expect(await navTransition(page)).toBe('0.2s')
+            expect(await navTransition(page)).toBe('0.35s')
         })
     })
 })
@@ -370,6 +370,13 @@ test.describe('with an SVG wordmark', () => {
         await expect
             .poll(async () => (await svg.boundingBox())?.height ?? 0)
             .toBeLessThan(full)
+        // Shown whole: the crop to TXV is only for the TARAXVOID logo.
+        const wrapper = await svg.boundingBox()
+        const drawn = await svg.locator('svg').boundingBox()
+        expect(drawn?.width).toBeGreaterThan(0)
+        expect(wrapper?.width ?? 0).toBeGreaterThanOrEqual(
+            (drawn?.width ?? 0) - 1,
+        )
     })
 })
 
@@ -390,4 +397,37 @@ test('between phone and full width, the links get their own row', async ({
     expect(resume.y).toBeGreaterThanOrEqual(
         (toggle?.y ?? 0) + (toggle?.height ?? 0),
     )
+})
+
+test.describe('the TARAXVOID logo', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('closes up into TXV when condensed, and opens again', async ({
+        page,
+    }) => {
+        await openTall(page)
+        const box = async (part: string) =>
+            // biome-ignore lint/style/noNonNullAssertion: drawn, so it has a box
+            (await page.locator(part).boundingBox())!
+        const gap = async () => {
+            const t = await box('.logo-t')
+            return (await box('.logo-xv')).x - (t.x + t.width)
+        }
+        await expect(brand(page)).toHaveAccessibleName(/Void/)
+        expect(await gap()).toBeGreaterThan(50)
+
+        await scrollTo(page, 900)
+        await expect(header(page)).toHaveAttribute('data-condensed', '')
+        await expect.poll(gap).toBeLessThan(4)
+        const wiped = 'inset(0px 100% 0px 0px)'
+        await expect(page.locator('.logo-ara')).toHaveCSS('clip-path', wiped)
+        await expect(page.locator('.logo-oid')).toHaveCSS('clip-path', wiped)
+        // X and V fit inside the narrowed logo.
+        const logo = await box('.brand-logo-svg')
+        const xv = await box('.logo-xv')
+        expect(xv.x + xv.width).toBeLessThanOrEqual(logo.x + logo.width + 1)
+
+        await scrollTo(page, 600)
+        await expect.poll(gap).toBeGreaterThan(50)
+    })
 })

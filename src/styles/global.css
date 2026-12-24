@@ -82,6 +82,10 @@ a {
  * page never moves. The leftover strip is see-through and click-through.
  */
 .site-header[data-condense] {
+    /* One pace for everything that moves, so the logo and the bar around it
+       stay in step (same as taraxvoid/voidsite#83). */
+    --condense-time: 0.35s;
+    --condense-ease: cubic-bezier(0.4, 0, 0.2, 1);
     position: sticky;
     top: 0;
     z-index: 5;
@@ -208,8 +212,8 @@ a {
 
 @media (prefers-reduced-motion: no-preference) {
     .site-header[data-condense] :is(nav, .brand, .brand-mark, .brand-logo) {
-        transition-duration: 0.2s;
-        transition-timing-function: ease-out;
+        transition-duration: var(--condense-time);
+        transition-timing-function: var(--condense-ease);
     }
 
     .site-header[data-condense] nav {
@@ -226,9 +230,9 @@ a {
 
     .site-header[data-condense] .brand-wordmark {
         transition:
-            grid-template-columns 0.2s ease-out,
+            grid-template-columns var(--condense-time) var(--condense-ease),
             opacity 0.15s,
-            translate 0.2s ease-out;
+            translate var(--condense-time) var(--condense-ease);
     }
 }
 
@@ -364,18 +368,18 @@ a {
 
 @media (prefers-reduced-motion: no-preference) {
     .site-header[data-condense] .lockup {
-        transition: gap 0.2s ease-out;
+        transition: gap var(--condense-time) var(--condense-ease);
     }
 
     .site-header[data-condense] .lockup-divider {
         transition:
-            inline-size 0.2s ease-out,
+            inline-size var(--condense-time) var(--condense-ease),
             opacity 0.15s;
     }
 
     .site-header[data-condense] .switcher-label {
         transition:
-            grid-template-columns 0.2s ease-out,
+            grid-template-columns var(--condense-time) var(--condense-ease),
             opacity 0.15s;
     }
 
