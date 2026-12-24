@@ -204,6 +204,70 @@ a:hover {
     opacity: 0.75;
 }
 
+/*
+ * The logo (src/brand/taraxvoid.svg, drawn by src/lib/logo.ts). Condensed,
+ * TARAXVOID closes up into TXV: X and V slide over to the T while the
+ * letters between and after them are wiped away. Lengths inside the SVG are
+ * its own units, 100 to the letter height: ARA takes 294 of them.
+ */
+.brand-logo-svg {
+    --logo-size: 1.75rem;
+    block-size: var(--logo-size);
+    inline-size: calc(var(--logo-size) * 8.22);
+    overflow: hidden;
+}
+
+.brand-logo-svg > svg {
+    max-inline-size: none;
+}
+
+.site-header[data-condensed] .brand-logo-svg {
+    --logo-size: 1.375rem;
+    block-size: var(--logo-size);
+    inline-size: calc(var(--logo-size) * 2.94);
+}
+
+:is(.logo-t, .logo-xv) {
+    fill: var(--verified);
+}
+
+:is(.logo-ara, .logo-oid) {
+    fill: var(--ink);
+    clip-path: inset(0);
+}
+
+/* A dark shade disappears on near-black letters and goes grey on white
+   ones, so the ink letters take their facets from the brand purple. */
+:is(.logo-ara, .logo-oid) .logo-lit {
+    fill: light-dark(#c4b5fd, #ffffff);
+}
+
+:is(.logo-ara, .logo-oid) .logo-shade {
+    fill: light-dark(#000000, #3b1a8f);
+}
+
+.site-header[data-condensed] :is(.logo-xv, .logo-oid) {
+    transform: translateX(-294px);
+}
+
+.site-header[data-condensed] :is(.logo-ara, .logo-oid) {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .site-header[data-condense] .brand-logo-svg {
+        transition-property: block-size, inline-size;
+    }
+
+    .site-header[data-condense] :is(.logo-ara, .logo-xv, .logo-oid) {
+        transition:
+            transform 0.2s ease-out,
+            clip-path 0.2s ease-out,
+            opacity 0.2s ease-out;
+    }
+}
+
 .header-handle {
     order: 2;
     flex-basis: 100%;

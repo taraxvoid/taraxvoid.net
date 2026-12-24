@@ -71,7 +71,7 @@ export const siteConfig = {
          * sets it in global.css, so one file follows light and dark. Named
          * by the site title for screen readers.
          */
-        wordmark: '',
+        wordmark: '/src/brand/taraxvoid.svg',
         /**
          * Header links. When set, they replace the Emdash 'primary' menu,
          * so the header does not depend on what the database holds. The
