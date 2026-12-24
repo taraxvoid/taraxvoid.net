@@ -1,8 +1,15 @@
 {
     "version": 1,
     "name": "Tara \\X/ Void",
-    "summary": "Platform engineer working on developer experience and security: CI/CD, supply-chain controls and paved roads for developers and coding agents. 15 years across product security, threat intelligence and production operations at Datadog, Salesforce, Yahoo, Tile and MITRE. Builds voidsuite, an open-source internal developer platform for CI/CD, delivery metrics and coding-agent guardrails.",
-    "location": "Omaha, NE - open to onsite or hybrid",
+    "summary": "Platform engineer working on developer experience and security: CI/CD, supply-chain controls and paved roads for developers and coding agents. 15 years across product security, threat intelligence and production operations at Datadog, Salesforce, Yahoo, Tile and MITRE. Founder of RavenFlight, an agent-native conversion platform.",
+    "highlights": [
+        "Platform & DevEx: Ran platform and DevOps for 7 product teams (about 30 developers); staging environments in 20 minutes for a fresh branch and 5 to rebuild, down from 6 hours.",
+        "Agentic development: Brought Claude and GitHub Copilot into the product teams' workflow and used them to build Python CLI tools and GitLab CI pipelines that streamlined release management.",
+        "CI/CD: Maintain voidflow, open-source shared CI/CD: reusable workflows, release channels and branch rulesets as code.",
+        "Release safety: Deploy gates that roll back automatically when a rollout or post-deploy smoke test fails; staging deploys that rehearse rollback and verify the served build.",
+        "Security background: Product security at Datadog, threat intelligence at Salesforce and Yahoo, Director of Security at Tile, and STIX / ATT&CK at MITRE."
+    ],
+    "location": "Omaha, NE - open to onsite / hybrid",
     "experience": [
         {
             "org": "RavenFlight Industries, LLC",
@@ -10,9 +17,10 @@
             "dates": "Apr 2026 - present",
             "location": "Omaha, NE",
             "highlights": [
-                "Built and open-sourced voidsuite, an internal developer platform: shared CI/CD with security, accessibility and performance gates as code (voidflow), DORA and uptime metrics (voidlight) and a site template (voidsite), running 5 production sites.",
-                "Built RavenFlight, an agent-native conversion platform that tests a business's conversion surface the way customers and their AI agents use it and ranks the highest-leverage fixes, with sandboxed model calls, cost telemetry, cross-model review, human gating and provider fallback.",
-                "Run coding agents in capability tiers with guardrails as code (rookery): read-only agents in an OS sandbox, a safe-git allowlist, per-tier spend limits and dispatch that issue text cannot steer."
+                "Built and open-sourced voidflow, shared CI/CD workflows with security, accessibility, performance and license gates as code, running 5 production sites.",
+                "Built RavenFlight, an agent-native conversion platform that tests a business's conversion surface the way customers and their AI agents use it and ranks fixes by impact, with sandboxed model calls, cost telemetry, cross-model review, human gating and provider fallback.",
+                "Run coding agents in capability tiers with guardrails as code (rookery): read-only agents in an OS sandbox, a safe-git allowlist, per-tier spend limits and dispatch that issue text cannot steer.",
+                "Self-hosted scale-to-zero GitHub runners via ARC on k3s with Flux GitOps, SOPS-encrypted secrets, network isolation and signed digest-pinned images."
             ]
         },
         {
@@ -21,12 +29,11 @@
             "dates": "Jan 2025 - Apr 2026",
             "location": "Omaha, NE",
             "highlights": [
-                "Platform and DevOps for 7 product teams (about 30 developers) shipping business-critical web, Android and iOS apps; success was measured in developer throughput.",
-                "Ran delivery for C# / .NET services on Azure and Kubernetes from the platform side: Python, Terraform, Kubernetes manifests, GitLab CI and az CLI.",
-                "Cut staging environments from 6 hours of manual toil to 20 minutes for a fresh feature branch and 5 minutes to rebuild (Terraform, Ansible, versioned images that rebuild only changed layers), seeded with sanitized synthetic data.",
-                "Added per-merge-request dev deployments and CI test environments, migrated to each branch's schema.",
-                "GitLab CI/CD on custom containerized runners with deploy gates: a failed rollout or post-deploy smoke test rolls back to the last good release automatically.",
-                "Rolled out agentic development (GitHub Copilot, Claude) to all 7 teams: sandboxed, with scoped permissions, spend controls, local hooks and a test-first loop."
+                "Ran platform and DevOps for 7 product teams (about 30 developers) shipping business-critical, revenue-generating web, API and mobile apps on Azure (.NET, C#, Android, iOS).",
+                "Cut staging builds from 6 hours to 20 minutes for a fresh branch, and 5 minutes to rebuild, with Docker layer caching and synthetic data.",
+                "Cut production outages with deploy gates: pre-deploy validation, post-deploy smoke tests and automatic rollback.",
+                "Owned GitLab CI/CD end to end, with Terraform, Ansible and Kubernetes running Windows and Linux containers.",
+                "Streamlined release management with Python CLI tools and GitLab CI release pipelines, built with Claude and GitHub Copilot."
             ]
         },
         {
@@ -35,9 +42,10 @@
             "dates": "Jan 2022 - May 2024",
             "location": "San Francisco Bay Area",
             "highlights": [
-                "Security design review from the architecture stage for the auth, database, routing middleware and privacy/GRC teams and the Workload Monitoring and Synthetics products (about 150 engineers), embedded as their security point of contact alongside infrastructure and infra-security.",
-                "Built their security paved road: Go shared libraries and reference implementations, CI checks, and self-serve Python scanners and secret detection for local hooks (Go, Python, Bazel, Terraform, Postgres).",
-                "Turned review findings, compliance requirements and security research into paved-road defaults, so fixes shipped once for every team instead of as one-off tickets."
+                "Shipped a secure-by-default Go routing middleware library that blocks SSRF, adopted by Synthetics, the product that makes requests to customer-supplied URLs.",
+                "Fixed whole classes of Postgres security issues at the source through internal Bazel, Terraform and Mako config, instead of one finding at a time.",
+                "Contributed code directly to the Infrastructure Monitoring and Database Monitoring products.",
+                "Reviewed authentication, database security and privacy designs for product and infrastructure teams, and contributed to the internal security research team."
             ]
         },
         {
@@ -46,8 +54,8 @@
             "dates": "Feb 2019 - Jan 2022",
             "location": "San Francisco Bay Area",
             "highlights": [
-                "Built threat intelligence platform on AWS with Python, Kafka, Redis, Celery / RabbitMQ, DynamoDB, Lambda Functions.",
-                "Cross-vertical abuse mitigation and internal security response for product teams (CRM, Heroku, Slack)"
+                "Built and operated internal threat intelligence platform on AWS with Python, Kafka, Redis, Celery / RabbitMQ, DynamoDB and Lambda.",
+                "Handled abuse mitigation across verticals and internal security response for product teams (CRM, Heroku, Slack)."
             ]
         },
         {
@@ -56,7 +64,7 @@
             "dates": "Jan 2018 - Nov 2018",
             "location": "San Francisco Bay Area",
             "highlights": [
-                "Owned and operated full-stack production services on AWS (Python, Django, Redis, Celery / RabbitMQ, Postgres, Hadoop).",
+                "Operated threat detection and abuse mitigation platform on AWS with Python, Django, Redis, Celery / RabbitMQ, Postgres, and Hadoop.",
                 "Investigated and mitigated nation-state (APT) and e-crime attacks, platform abuse and account takeover; shared intelligence with vetted trust groups."
             ]
         },
@@ -66,8 +74,9 @@
             "dates": "Oct 2016 - Jan 2018",
             "location": "San Francisco Bay Area",
             "highlights": [
-                "Led product security for millions of users across mobile, cloud and embedded hardware: threat modeling, pentesting, bug bounty and threat intelligence.",
-                "Secrets management with HashiCorp Vault."
+                "Led product security across mobile, cloud and embedded hardware: threat modeling, pentesting, bug bounty and threat intelligence.",
+                "Ran the internal endpoint security and threat detection / response program.",
+                "Implemented secrets management with HashiCorp Vault."
             ]
         },
         {
@@ -76,9 +85,9 @@
             "dates": "Mar 2014 - Jan 2016",
             "location": "McLean, VA",
             "highlights": [
-                "Third-tier escalation and tool-development team (5 engineers) for a security operations shop of about 30 tier-1 contractors and 10 tier-2 analysts: built tools for incident responders and network security teams (Python, Ruby, Docker, MongoDB, Cassandra).",
-                "Helped design and implement STIX, the threat-intelligence sharing format, and wrote mitigations and threat models for MITRE ATT&CK.",
-                "Published security research in IEEE and Springer; developed sensitive and classified research."
+                "Detection engineering, incident response, malware sandboxing, and network security (C/C++, Python, Ruby, Docker, MongoDB, Cassandra, Zeek (Bro), Snort).",
+                "Contributed to STIX, the threat-intelligence sharing format, and wrote mitigations and threat models for MITRE ATT&CK.",
+                "Published security research in IEEE and Springer, plus classified work not listed here."
             ]
         },
         {
@@ -102,18 +111,55 @@
         }
     ],
     "coreSkills": [
-        "Platform & Infrastructure: Kubernetes, Flux GitOps, Docker/OCI, Terraform / OpenTofu, Ansible, Tailscale",
-        "Cloud: Cloudflare (Workers, Workflows, D1, R2, KV, Durable Objects), AWS, Azure, GCP, Netlify",
-        "CI/CD & DevEx: GitHub Actions (reusable workflows, self-hosted runners), release-please, git-cliff, Conventional Commits",
-        "DevSecOps & Supply Chain: gitleaks, Grype, zizmor, actionlint, CodeQL / Semgrep / Snyk",
-        "Secrets & Identity: HashiCorp Vault, AWS KMS, Azure Key Vault, SOPS + age",
-        "Languages: TypeScript / JavaScript (Bun, Node), Python (uv, ruff, pytest), Ruby, Bash, HCL, SQL, Go",
-        "Frameworks & Data: Hono, Astro, React, Tailwind, Drizzle ORM, Zod, Postgres, SQLite / D1"
+        "Platform & Infrastructure: Kubernetes (EKS, AKS, self-hosted), Helm, Docker, Terraform, Ansible",
+        "Cloud: AWS, Azure, serverless, hybrid / on-prem, regulated / classified environments",
+        "CI/CD & DevEx: GitLab / GitHub (self-hosted runners), custom tooling for developer happiness and productivity",
+        "Agentic Development: Claude / Copilot with sandboxing, human-in-the-loop, cost containment",
+        "DevSecOps & Supply Chain: review gates, release attestation, policy-as-code, secret scanning, CodeQL / Semgrep",
+        "Secrets & Identity: HashiCorp Vault, AWS KMS, Azure Key Vault",
+        "Languages: Python, TypeScript, Ruby, Bash / Shell, SQL, Go",
+        "Data Engineering: Postgres / SQL, high-scale processing pipelines"
     ],
     "openSource": [
-        "18xx.games (tobymao/18xx, Ruby): 321 commits from 2020 to 2023, among the top 15 contributors by commit count. Engine and rules fixes across about 46 game titles, UI changes, and the project PR and issue templates.",
-        "voidflow (MIT): shared CI/CD for my production sites, published to npm and JSR with provenance.",
-        "rookery (MIT): tiered coding-agent personas with guardrails enforced as code."
+        "voidflow (github.com/taraxvoid/voidflow): Secure-by-default CI/CD with drift checking and release gating",
+        "rookery (github.com/taraxvoid/rookery): Tiered coding-agent personas with policy-as-code sandboxing and cost containment",
+        "voidbox (github.com/taraxvoid/voidbox): Agentic development sandbox with strict constraints and human-in-the-loop gates",
+        "voidsite (github.com/taraxvoid/voidsite): Site template with security, a11y and supply-chain gates built in",
+        "trailguide (github.com/taraxvoid/trailguide): Job-search TUI with resume tailoring via (constrained) AI",
+        "18xx.games (Ruby, github.com/tobymao/18xx): Core contributor for online train-company simulator"
+    ],
+    "projects": [
+        {
+            "name": "voidflow",
+            "repo": "taraxvoid/voidflow",
+            "blurb": "Secure-by-default CI/CD with drift checking and release gating"
+        },
+        {
+            "name": "rookery",
+            "repo": "taraxvoid/rookery",
+            "blurb": "Tiered coding-agent personas with policy-as-code sandboxing and cost containment"
+        },
+        {
+            "name": "voidbox",
+            "repo": "taraxvoid/voidbox",
+            "blurb": "Agentic development sandbox with strict constraints and human-in-the-loop gates"
+        },
+        {
+            "name": "voidsite",
+            "repo": "taraxvoid/voidsite",
+            "blurb": "Site template with security, a11y and supply-chain gates built in"
+        },
+        {
+            "name": "trailguide",
+            "repo": "taraxvoid/trailguide",
+            "blurb": "Job-search TUI with resume tailoring via (constrained) AI"
+        },
+        {
+            "name": "18xx.games",
+            "repo": "tobymao/18xx",
+            "stack": "Ruby",
+            "blurb": "Core contributor for online train-company simulator"
+        }
     ],
     "education": {
         "school": "University of Nebraska at Omaha",
