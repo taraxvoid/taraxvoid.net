@@ -1,8 +1,8 @@
-// Worker secrets for the contact and newsletter forms (wrangler secret put
-// ...). Not in wrangler.jsonc, so `wrangler types` can't see them.
+// Optional Worker secrets for the contact and newsletter forms (wrangler
+// secret put ...). Not in wrangler.jsonc, so `wrangler types` can't see them;
+// the required ones there are in worker-configuration.d.ts.
 declare namespace Cloudflare {
     interface Env {
-        TURNSTILE_SECRET?: string
         /** The newsletter provider's API key. */
         NEWSLETTER_API_KEY?: string
         /**
