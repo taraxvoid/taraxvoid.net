@@ -2,9 +2,10 @@ name: Vendor resume
 
 # Copies the Omaha and Bay Area resumes from taraxvoid/resumes
 # (public/omaha/, public/bay/) into this site and opens (or updates) one PR.
-# Runs when resumes' CI sends `resume-updated`, weekly as a fallback, or by hand. The PR then goes
-# through ci.yml like any other change, which is why it is opened with
-# RESUME_SYNC_TOKEN: a PR opened with GITHUB_TOKEN would not trigger CI.
+# Runs when resumes' CI sends `resume-updated`, weekly as a fallback, or by
+# hand. The PR then goes through ci.yml like any other change, which is why it
+# is opened with RESUME_SYNC_TOKEN: a PR opened with GITHUB_TOKEN would not
+# trigger CI.
 #
 # RESUME_SYNC_TOKEN: fine-grained PAT. taraxvoid/resumes: Contents read.
 # taraxvoid/taraxvoid.net: Contents read/write, Pull requests read/write.
