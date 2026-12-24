@@ -8,7 +8,7 @@ export default {
     // Every opt-in setting stated, not left to voidflow's defaults. pvr has
     // no off state in voidflow, so it is off by not being enabled.
     settings: {
-        enable: ['ai-scan'],
+        enable: ['ai-scan', 'aube-relock'],
         disable: ['auto-merge', 'update-branch', 'delete-branch-on-merge'],
     },
 }
