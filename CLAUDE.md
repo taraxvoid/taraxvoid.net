@@ -25,6 +25,8 @@ In the Claude sandbox, e2e builds and runs need loopback in the Bash call's `all
 
 Hooks (lefthook, shared from voidflow's `lefthook/base.yml`; install the binary with `mise install`): pre-commit formats and re-stages, then runs arbitre, `check`, `test:unit`, and (when `package.json`, the lockfile or `scripts/check-licenses.ts` changes) licenses and `aube audit`. Pre-push runs `test:push`. Never bypass with `--no-verify`; fix the cause.
 
+Renovate can't run aube, so `relock-aube.yml` relocks its PRs with aube and pushes the lockfile. Lock file maintenance is off in `renovate.json`: run `aube update` by hand.
+
 ## This site
 
 taraxvoid.com (canonical) on the voidsite template; taraxvoid.net and taraxvoid.dev 301 to it (`redirectHosts` in `site.config.ts`, `src/lib/host-redirect.ts`, run first in `src/middleware.ts`). Tracking issue: #32. Keep template files close to upstream; site-specific code is `src/data/`, `src/lib/{host-redirect,resume-parse,status}.ts`, `src/pages/{resume,resume.json,status}.astro`/`.ts`, `src/pages/resume/`, `src/components/StatusReport.astro` and the blog (`src/lib/{blog,blog-data,blog-feeds,portable-text-html}.ts`, `src/components/blog/`, `src/pages/blog/`).
