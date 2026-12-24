@@ -370,6 +370,13 @@ test.describe('with an SVG wordmark', () => {
         await expect
             .poll(async () => (await svg.boundingBox())?.height ?? 0)
             .toBeLessThan(full)
+        // Shown whole: the crop to TXV is only for the TARAXVOID logo.
+        const wrapper = await svg.boundingBox()
+        const drawn = await svg.locator('svg').boundingBox()
+        expect(drawn?.width).toBeGreaterThan(0)
+        expect(wrapper?.width ?? 0).toBeGreaterThanOrEqual(
+            (drawn?.width ?? 0) - 1,
+        )
     })
 })
 

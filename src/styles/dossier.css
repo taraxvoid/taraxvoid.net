@@ -209,20 +209,21 @@ a:hover {
  * TARAXVOID closes up into TXV: X and V slide over to the T while the
  * letters between and after them, solid throughout, are wiped away at the
  * X's edge. Lengths inside the SVG are its own units, 100 to the letter
- * height: ARA takes 294 of them.
+ * height: ARA takes 294 of them. `:has(.logo-t)` leaves a context's own
+ * wordmark at its natural width.
  */
-.brand-logo-svg {
+.brand-logo-svg:has(.logo-t) {
     --logo-size: 1.75rem;
     block-size: var(--logo-size);
     inline-size: calc(var(--logo-size) * 8.22);
     overflow: hidden;
 }
 
-.brand-logo-svg > svg {
+.brand-logo-svg:has(.logo-t) > svg {
     max-inline-size: none;
 }
 
-.site-header[data-condensed] .brand-logo-svg {
+.site-header[data-condensed] .brand-logo-svg:has(.logo-t) {
     --logo-size: 1.375rem;
     block-size: var(--logo-size);
     inline-size: calc(var(--logo-size) * 2.94);
@@ -256,7 +257,7 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .site-header[data-condense] .brand-logo-svg {
+    .site-header[data-condense] .brand-logo-svg:has(.logo-t) {
         transition-property: block-size, inline-size;
     }
 
