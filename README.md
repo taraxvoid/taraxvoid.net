@@ -46,7 +46,12 @@ TURNSTILE_HOSTNAMES=example.com
 | `bun run test:e2e:lighthouse` | Lighthouse SEO and performance budgets |
 | `bun run test` | Build, type check, unit and e2e tests (not a11y or Lighthouse) |
 
-The Playwright commands test the built site, so run `bun run build` first.
+The Playwright commands test the built site. Install the browsers once, and build before each run:
+
+```sh
+bunx playwright install chromium webkit
+bun run build
+```
 
 ## Editing content
 
