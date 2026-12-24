@@ -84,8 +84,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1)
       '@taraxvoid/voidflow':
-        specifier: ^1.18.0
-        version: 1.18.0(@biomejs/biome@2.6.10)(@playwright/test@1.65.2)
+        specifier: ^1.19.0
+        version: 1.19.0(@biomejs/biome@2.6.10)(@playwright/test@1.65.2)
       node:
         specifier: runtime:24.24.0
         version: runtime:24.24.0
@@ -1872,8 +1872,8 @@ packages:
   '@tanstack/store@0.9.3':
     resolution: {integrity: sha512-8reSzl/qGWGGVKhBoxXPMWzATSbZLZFWhwBAFO9NAyp0TxzfBP0mIrGb8CP8KrQTmvzXlR/vFPPUrHTLBGyFyw==}
 
-  '@taraxvoid/voidflow@1.18.0':
-    resolution: {integrity: sha512-zXoXLQME+HXTvAHwzjBezIegEg31eqy1Dc2uTfiTrpCzFLG3rmEtOpfN2Hwb/bHzUt2fCS4JjuoW8jWOvs978g==}
+  '@taraxvoid/voidflow@1.19.0':
+    resolution: {integrity: sha512-UFozlgneT6B+Blhz7DsktpybJPRWtXD2UmQS7oYQ+YLtCtunu4oJZvIGgz0BAjXdz94Wwl2WUwd0yucfnEbCWQ==}
     engines: {bun: '>=1.4.0', node: '>=24.24.0'}
     hasBin: true
     peerDependencies:
@@ -7082,7 +7082,7 @@ snapshots:
 
   '@tanstack/store@0.9.3': {}
 
-  '@taraxvoid/voidflow@1.18.0(@biomejs/biome@2.6.10)(@playwright/test@1.65.2)':
+  '@taraxvoid/voidflow@1.19.0(@biomejs/biome@2.6.10)(@playwright/test@1.65.2)':
     dependencies:
       '@biomejs/biome': 2.6.10
       '@playwright/test': 1.65.2
