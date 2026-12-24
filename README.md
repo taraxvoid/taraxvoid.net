@@ -7,7 +7,7 @@
   </picture>
 </a>
 
-Portfolio, resume and blog for Tara \X/ V01D, live at <https://taraxvoid.com>. taraxvoid.net and taraxvoid.dev redirect there.
+Portfolio, resume and blog for Tara \X/ V01D, live at <https://taraxvoid.net>. taraxvoid.com and taraxvoid.dev redirect there.
 
 Built on voidsite: [Astro](https://astro.build) with the Emdash CMS, server-rendered on Cloudflare Workers with D1, R2 and KV.
 
