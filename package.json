@@ -48,7 +48,7 @@
         "@lizenz/checker": "^0.0.2",
         "@playwright/test": "^1.65.2",
         "@tailwindcss/vite": "^4.3.5",
-        "@taraxvoid/voidflow": "^1.14.0",
+        "@taraxvoid/voidflow": "^1.17.0",
         "npm-run-all2": "^9.1.0",
         "serve": "^14.2.8",
         "typescript": "^5.9.3",
@@ -64,6 +64,7 @@
         }
     },
     "overrides": {
+        "domutils": "^4.1.2",
         "ws": "^8.23.0",
         "miniflare": {
             "undici": "^8.0.0",
