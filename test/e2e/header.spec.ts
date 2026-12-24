@@ -380,23 +380,218 @@ test.describe('with an SVG wordmark', () => {
     })
 })
 
-test('between phone and full width, the links get their own row', async ({
-    page,
-}) => {
-    await page.setViewportSize({ width: 800, height: 700 })
-    await page.goto('/')
-    const nav = page.getByRole('navigation', { name: 'Main' })
-    const box = async (name: string) =>
-        // biome-ignore lint/style/noNonNullAssertion: visible, so it has a box
-        (await nav.getByRole('link', { name, exact: true }).boundingBox())!
-    const toggle = await page.locator('.theme-toggle').boundingBox()
-    const resume = await box('Resume')
-    const contact = await box('Contact')
+// One header layout per width: condensing may resize the lockup and close up
+// the spacing, but every link and button stays in view, on its own row.
+interface HeaderLayout {
+    bar: number
+    /** Right edge of the lockup, and left edge of the GitHub handle. */
+    lockup: number
+    handle: { left: number; right: number; row: number }
+    /** Header links and theme toggle: left and right edges, row (center). */
+    controls: { name: string; left: number; right: number; row: number }[]
+}
 
-    expect(contact.y).toBe(resume.y)
-    expect(resume.y).toBeGreaterThanOrEqual(
-        (toggle?.y ?? 0) + (toggle?.height ?? 0),
-    )
+const layout = (page: Page): Promise<HeaderLayout> =>
+    page.evaluate(() => {
+        const measure = (el: Element) => {
+            const { left, right, top, height } = el.getBoundingClientRect()
+            return {
+                name: el.className || (el.textContent ?? '').trim(),
+                left,
+                right,
+                row: top + height / 2,
+            }
+        }
+        const one = (selector: string) => {
+            const el = document.querySelector(selector)
+            if (!el) throw new Error(`no ${selector}`)
+            return el
+        }
+        return {
+            bar: one('.site-header-bar').getBoundingClientRect().height,
+            lockup: one('.lockup').getBoundingClientRect().right,
+            handle: measure(one('.header-handle')),
+            controls: [
+                ...document.querySelectorAll('.header-links a, .theme-toggle'),
+            ].map(measure),
+        }
+    })
+
+/** Every link and button on one row, inside the page, none overlapping. */
+function expectOneRow({ controls }: HeaderLayout, width: number) {
+    expect(controls.length).toBeGreaterThan(1)
+    let edge = 0
+    for (const { name, left, right, row } of controls) {
+        const why = `"${name}" must fit the header's row at ${width}px; with more links than fit, change the header's design`
+        expect(Math.abs(row - controls[0].row), why).toBeLessThan(2)
+        expect(left, why).toBeGreaterThanOrEqual(edge)
+        expect(right, why).toBeLessThanOrEqual(width)
+        edge = right
+    }
+}
+
+// The header as production serves it: one context, so no switcher, and the
+// Blog link that joins once an entry is published.
+async function openAsProduction(page: Page) {
+    await openTall(page)
+    await page.evaluate(async () => {
+        for (const el of document.querySelectorAll(
+            '.lockup-divider, .switcher',
+        )) {
+            el.remove()
+        }
+        document
+            .querySelector('[data-site-header]')
+            ?.removeAttribute('data-has-switcher')
+        const first = document.querySelector('.header-links a')
+        const blog = first?.cloneNode() as Element
+        blog.textContent = 'Blog'
+        first?.after(blog)
+        await document.fonts.ready
+    })
+    // The header reserves its new height a frame later. Scrolling before that
+    // moves the page, which reads as a scroll up and expands the header.
+    await expect
+        .poll(() =>
+            page.evaluate(() => {
+                const header =
+                    document.querySelector<HTMLElement>('[data-site-header]')
+                const bar = document.querySelector('.site-header-bar')
+                return (
+                    Number.parseFloat(header?.style.minBlockSize ?? '') -
+                    (bar?.getBoundingClientRect().height ?? 0)
+                )
+            }),
+        )
+        .toBe(0)
+}
+
+const variants = {
+    'with a switcher': (page: Page) => openTall(page),
+    'with a mark': (page: Page) => openTall(page, '/?context=labs'),
+    'as in production, with Blog': openAsProduction,
+}
+
+// 360px is the narrowest phone width in common use; the pairs sit on either
+// side of the breakpoints in global.css and dossier.css.
+for (const width of [360, 390, 412, 639, 640, 767, 768, 1023, 1024, 1280]) {
+    for (const [variant, open] of Object.entries(variants)) {
+        test.describe(`${variant}, ${width}px`, () => {
+            test.use({ viewport: { width, height: 800 } })
+
+            test.describe('reduced motion', () => {
+                test.use({ reducedMotion: 'reduce' })
+
+                test('all links fit one row, full size and condensed', async ({
+                    page,
+                }) => {
+                    await open(page)
+                    const full = await layout(page)
+                    expectOneRow(full, width)
+
+                    await scrollTo(page, 900)
+                    await expect(header(page)).toHaveAttribute(
+                        'data-condensed',
+                        '',
+                    )
+                    const condensed = await layout(page)
+                    expectOneRow(condensed, width)
+                    expect(condensed.controls.map((c) => c.name)).toEqual(
+                        full.controls.map((c) => c.name),
+                    )
+                    expect(condensed.bar).toBeLessThan(full.bar)
+                })
+            })
+
+            test.describe('no preference', () => {
+                test.use({ reducedMotion: 'no-preference' })
+
+                // Steps the transitions by hand, so a slow machine sees the
+                // same frames as a fast one.
+                test('condensing glides, with no jumps', async ({ page }) => {
+                    await open(page)
+                    const frames = [await layout(page)]
+                    await page.evaluate(async () => {
+                        window.scrollTo({ top: 900, behavior: 'instant' })
+                        const header =
+                            document.querySelector('[data-site-header]')
+                        while (!header?.hasAttribute('data-condensed')) {
+                            await new Promise(requestAnimationFrame)
+                        }
+                        for (const a of document.getAnimations()) a.pause()
+                    })
+                    for (let ms = 0; ms <= 350; ms += 25) {
+                        await page.evaluate((time) => {
+                            for (const a of document.getAnimations()) {
+                                a.currentTime = time
+                            }
+                        }, ms)
+                        frames.push(await layout(page))
+                    }
+
+                    const last = frames[frames.length - 1]
+                    for (const pick of [
+                        (f: HeaderLayout) => f.bar,
+                        (f: HeaderLayout) => f.lockup,
+                    ]) {
+                        const total = pick(frames[0]) - pick(last)
+                        expect(total).toBeGreaterThan(0)
+                        for (const [i, frame] of frames.slice(1).entries()) {
+                            // Never backwards, never most of the way at once.
+                            const step = pick(frames[i]) - pick(frame)
+                            expect(step).toBeGreaterThan(-0.5)
+                            expect(step).toBeLessThan(total / 4 + 0.5)
+                        }
+                    }
+                    for (const frame of frames) expectOneRow(frame, width)
+                })
+            })
+        })
+    }
+}
+
+test.describe('with the site name in text', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    for (const width of [390, 1280]) {
+        test(`the name shrinks when condensed at ${width}px`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: 800 })
+            await openTall(page)
+            await page.evaluate(() => {
+                document
+                    .querySelector('.brand-wordmark-inner')
+                    ?.replaceChildren('Tara Void')
+            })
+            const size = () =>
+                brand(page).evaluate((el) =>
+                    Number.parseFloat(getComputedStyle(el).fontSize),
+                )
+            const full = await size()
+            await scrollTo(page, 900)
+            await expect(header(page)).toHaveAttribute('data-condensed', '')
+            expect(await size()).toBeLessThan(full)
+        })
+    }
+})
+
+test.describe('the GitHub handle', () => {
+    for (const width of [360, 390, 640, 1023, 1024]) {
+        test(`stays clear of the logo at ${width}px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 800 })
+            await openAsProduction(page)
+            const { lockup, handle, controls } = await layout(page)
+            expect(handle.left).toBeGreaterThanOrEqual(lockup)
+            expect(handle.right).toBeLessThanOrEqual(width)
+            // Its own row beside the logo, or the links' row at full width.
+            if (width < 1024) expect(handle.row).toBeLessThan(controls[0].row)
+            else expect(Math.abs(handle.row - controls[0].row)).toBeLessThan(2)
+            await expect(
+                page.getByRole('link', { name: 'taraxvoid on GitHub' }).first(),
+            ).toBeVisible()
+        })
+    }
 })
 
 test.describe('the TARAXVOID logo', () => {
