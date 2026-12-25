@@ -90,10 +90,14 @@
             }
         ]
     },
-    // No routes until cutover (#32), so merging deploys to workers.dev only.
-    // The cutover PR adds taraxvoid.com, .net and .dev as Custom Domains. A CI
+    // Production hosts. .net and .dev 301 to .com in src/middleware.ts. A CI
     // deploy takes a Custom Domain from whichever worker has it, without
-    // asking, so adding them here is what moves the live site.
+    // asking.
+    "routes": [
+        { "pattern": "taraxvoid.com", "custom_domain": true },
+        { "pattern": "taraxvoid.net", "custom_domain": true },
+        { "pattern": "taraxvoid.dev", "custom_domain": true }
+    ],
     // Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
     // "worker_loaders": [{ "binding": "LOADER" }],
     // General maintenance cron trigger
