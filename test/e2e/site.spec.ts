@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { deployed, withoutEdgeNoise } from './edge'
 import { expect, paths, test } from './fixtures'
 
 for (const path of paths) {
@@ -19,7 +20,13 @@ for (const path of paths) {
             )
             await page.goto(path)
             await page.waitForLoadState('networkidle')
-            expect(problems).toEqual([])
+            const found = deployed
+                ? await withoutEdgeNoise(
+                      problems,
+                      await page.locator('script:not([src])').allTextContents(),
+                  )
+                : problems
+            expect(found).toEqual([])
         })
 
         test('has page metadata: title, description, canonical, social, JSON-LD', async ({

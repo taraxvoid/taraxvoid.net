@@ -1,4 +1,5 @@
 import { test as base } from '@playwright/test'
+import { deployed, isChallenge } from './edge'
 import { paths } from './paths'
 
 const TURNSTILE_API = 'https://challenges.cloudflare.com/turnstile/v0/api.js'
@@ -38,6 +39,29 @@ export const test = base.extend({
                 : route.abort(),
         )
         await use(page)
+    },
+    // On a deployed site, Cloudflare may challenge these browserless requests.
+    // That says nothing about the site, so the test is skipped, not failed.
+    request: async ({ request }, use, testInfo) => {
+        if (!deployed) return use(request)
+        await use(
+            new Proxy(request, {
+                get(target, key) {
+                    const value = Reflect.get(target, key)
+                    if (typeof value !== 'function') return value
+                    if (key !== 'get' && key !== 'post')
+                        return value.bind(target)
+                    return async (...args: unknown[]) => {
+                        const res = await value.apply(target, args)
+                        testInfo.skip(
+                            isChallenge(res.headers()),
+                            `Cloudflare challenged ${res.url()}`,
+                        )
+                        return res
+                    }
+                },
+            }),
+        )
     },
 })
 
