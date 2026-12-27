@@ -44,7 +44,7 @@ test.describe('interactive states', () => {
         page,
     }) => {
         await page.goto('/privacy')
-        await page.getByRole('radio', { name: 'Dark', exact: true }).check()
+        await page.getByRole('button', { name: 'Switch to dark theme' }).click()
         await settled(page)
         const { violations } = await new AxeBuilder({ page }).analyze()
         expect(violations.map((v) => v.id)).toEqual([])

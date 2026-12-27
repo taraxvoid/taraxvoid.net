@@ -138,8 +138,7 @@ test.describe('without JavaScript', () => {
 test.describe('motion preferences', () => {
     const transition = (page: Page) =>
         page
-            .locator('.theme-toggle label')
-            .first()
+            .locator('.theme-toggle-icon')
             .evaluate((el) => getComputedStyle(el).transitionDuration)
 
     test.describe('reduced', () => {
@@ -157,7 +156,7 @@ test.describe('motion preferences', () => {
         // Guards the test above: it must be able to fail.
         test('the theme toggle animates', async ({ page }) => {
             await page.goto('/')
-            expect(await transition(page)).toBe('0.15s, 0.15s')
+            expect(await transition(page)).toBe('0.2s')
         })
     })
 })

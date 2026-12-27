@@ -15,8 +15,7 @@ const dataTheme = (page: Page) =>
 const storedTheme = (page: Page) =>
     page.evaluate(() => localStorage.getItem('theme'))
 
-const radio = (page: Page, name: string) =>
-    page.getByRole('radio', { name, exact: true })
+const toggle = (page: Page) => page.locator('[data-theme-toggle]')
 
 test.describe('system is the default', () => {
     test.describe('browser prefers light', () => {
@@ -26,7 +25,9 @@ test.describe('system is the default', () => {
             await page.goto('/')
             expect(await dataTheme(page)).toBeNull()
             expect(await bodyLuminance(page)).toBeGreaterThan(0.8)
-            await expect(radio(page, 'System')).toBeChecked()
+            await expect(toggle(page)).toHaveAccessibleName(
+                'Switch to dark theme',
+            )
         })
     })
 
@@ -48,7 +49,7 @@ test.describe('explicit choice', () => {
         page,
     }) => {
         await page.goto('/')
-        await radio(page, 'Dark').check()
+        await toggle(page).click()
 
         expect(await dataTheme(page)).toBe('dark')
         expect(await storedTheme(page)).toBe('dark')
@@ -56,45 +57,42 @@ test.describe('explicit choice', () => {
 
         await page.reload()
         expect(await dataTheme(page)).toBe('dark')
-        await expect(radio(page, 'Dark')).toBeChecked()
+        await expect(toggle(page)).toHaveAccessibleName('Switch to light theme')
     })
 
-    test('choosing system again clears the attribute and the stored key', async ({
+    test('back on the browser preference, nothing is forced or stored', async ({
         page,
     }) => {
         await page.goto('/')
-        await radio(page, 'Dark').check()
-        await radio(page, 'System').check()
+        await toggle(page).click()
+        await toggle(page).click()
 
         expect(await dataTheme(page)).toBeNull()
         expect(await storedTheme(page)).toBeNull()
         expect(await bodyLuminance(page)).toBeGreaterThan(0.8)
+        await expect(toggle(page)).toHaveAccessibleName('Switch to dark theme')
     })
 
     test('the toggle works from the keyboard', async ({ page }) => {
         await page.goto('/')
-        await radio(page, 'System').focus()
-        await page.keyboard.press('ArrowRight')
-
-        await expect(radio(page, 'Light')).toBeChecked()
-        expect(await dataTheme(page)).toBe('light')
+        await toggle(page).focus()
+        await page.keyboard.press('Enter')
+        expect(await dataTheme(page)).toBe('dark')
     })
 
     test('browser chrome color follows the explicit choice', async ({
         page,
     }) => {
+        const colors = () =>
+            page
+                .locator('meta[name="theme-color"]')
+                .evaluateAll((els) => els.map((e) => e.getAttribute('content')))
         await page.goto('/')
-        await radio(page, 'Dark').check()
-        const colors = await page
-            .locator('meta[name="theme-color"]')
-            .evaluateAll((els) => els.map((e) => e.getAttribute('content')))
-        expect(colors).toEqual(['#2b2935', '#2b2935'])
+        await toggle(page).click()
+        expect(await colors()).toEqual(['#2b2935', '#2b2935'])
 
-        await radio(page, 'System').check()
-        const restored = await page
-            .locator('meta[name="theme-color"]')
-            .evaluateAll((els) => els.map((e) => e.getAttribute('content')))
-        expect(restored).toEqual(['#dcdad4', '#2b2935'])
+        await toggle(page).click()
+        expect(await colors()).toEqual(['#dcdad4', '#2b2935'])
     })
 })
 
@@ -116,9 +114,7 @@ test.describe('without JavaScript', () => {
         page,
     }) => {
         await page.goto('/')
-        await expect(
-            page.getByRole('group', { name: 'Color theme' }),
-        ).toBeHidden()
+        await expect(toggle(page)).toBeHidden()
         expect(await bodyLuminance(page)).toBeLessThan(0.2)
     })
 })
