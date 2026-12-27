@@ -42,7 +42,6 @@ export default defineConfig({
             plugins: [
                 cloudflareEmail({
                     from: { email: siteConfig.mailFrom, name: siteConfig.name },
-                    replyTo: siteConfig.contactEmail,
                 }),
                 // The "Newsletter signup" editor block: offered while the
                 // newsletter is on, rendered (as nothing) either way.

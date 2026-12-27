@@ -112,7 +112,7 @@ describe('POST /api/contact', () => {
         expect(h.env.EMAIL.send).toHaveBeenCalledTimes(1)
         expect(h.env.EMAIL.send).toHaveBeenCalledWith({
             from: { email: siteConfig.mailFrom, name: siteConfig.name },
-            to: siteConfig.contactEmail,
+            to: siteConfig.mailFrom,
             replyTo: 'visitor@example.org',
             subject: `${siteConfig.name} contact from Vi`,
             text: expect.stringContaining('Hello'),

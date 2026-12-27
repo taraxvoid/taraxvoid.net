@@ -109,7 +109,6 @@ export function urlsetXml(urls: readonly string[]): string {
 export interface LlmsOptions {
     context: SiteContext
     origin: string
-    contactEmail: string
     /** Site-specific pages listed after Home (e.g. a resume). */
     extraPages?: readonly { name: string; path: string; note: string }[]
     /** Published blog entries, newest first. */
@@ -125,7 +124,6 @@ export interface LlmsOptions {
 export function llmsTxt({
     context,
     origin,
-    contactEmail,
     extraPages = [],
     posts = [],
 }: LlmsOptions): string {
@@ -159,7 +157,7 @@ ${blog}## Sitemap
 
 ## Contact
 
-- Email: ${contactEmail}
+- [Contact form](${origin}${OPTIONAL_PAGES.contact})
 `
 }
 

@@ -84,8 +84,8 @@ const siteKey = turnstileSiteKey(
     const status = document.getElementById('contact-status')
 
     if (form && container && status) {
-        // The form needs JavaScript (Turnstile), so it starts hidden; the
-        // email address on the page is the no-JS path.
+        // The form needs JavaScript (Turnstile), so it starts hidden;
+        // the page's <noscript> note says how to get in touch without it.
         form.hidden = false
         const button = form.querySelector<HTMLButtonElement>(
             'button[type="submit"]',
@@ -121,7 +121,7 @@ const siteKey = turnstileSiteKey(
             .catch(() => {
                 // Ad blockers and privacy modes can block it: say what to do.
                 show(
-                    'The bot check could not load. Allow challenges.cloudflare.com and reload, or email me instead.',
+                    'The bot check could not load. Allow challenges.cloudflare.com and reload, or message me on LinkedIn instead.',
                 )
             })
 
@@ -136,7 +136,7 @@ const siteKey = turnstileSiteKey(
                 })
                 if (res.status === 429) {
                     show(
-                        'One message per hour, please. Try again later or email me.',
+                        'One message per hour, please. Try again later or message me on LinkedIn.',
                     )
                     return
                 }
@@ -146,7 +146,7 @@ const siteKey = turnstileSiteKey(
                 show("Thanks, your message is on its way. I'll reply by email.")
             } catch {
                 show(
-                    'Something went wrong sending that. Try again, or email me instead.',
+                    'Something went wrong sending that. Try again, or message me on LinkedIn instead.',
                 )
             } finally {
                 resetTurnstile(widgetId)

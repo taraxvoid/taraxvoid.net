@@ -134,12 +134,12 @@ describe('llmsTxt', () => {
         const body = llmsTxt({
             context: org,
             origin: 'https://example.org',
-            contactEmail: 'hello@example.com',
         })
         expect(body).toMatch(
             /^# Example Resources\n\n> Resources and mutual aid\./,
         )
         expect(body).toContain('](https://example.org/privacy)')
+        expect(body).toContain('- [Contact form](https://example.org/contact)')
         expect(body).toContain(
             '(https://example.org/sitemap.xml): the pages of this site',
         )
@@ -149,7 +149,6 @@ describe('llmsTxt', () => {
 
     test('lists blog entries as markdown, only on the canonical context', () => {
         const opts = {
-            contactEmail: 'hello@example.com',
             posts: [{ slug: 'pin', title: 'Pin', summary: 'Pins actions.' }],
         }
         const canonical = llmsTxt({
@@ -172,7 +171,6 @@ describe('llmsTxt', () => {
 
     test('says nothing about a blog with nothing published', () => {
         const body = llmsTxt({
-            contactEmail: 'hello@example.com',
             context: net,
             origin: 'https://example.net',
         })
@@ -186,7 +184,6 @@ describe('contextIdentity', () => {
         name: 'Example',
         description: 'Queer Omaha, all in one place.',
         url: 'https://example.net',
-        contactEmail: 'hello@example.com',
         business: {
             type: 'Organization',
             logo: '',

@@ -33,19 +33,18 @@ export const siteConfig = {
     contexts: [] as ContextInput[],
     /** Who runs the site, as named in the legal pages. */
     entity: 'Tara X Void',
-    /** General contact and accessibility feedback. */
-    contactEmail: 'void@taraxvoid.net',
     /** Privacy requests. */
-    privacyEmail: 'void@taraxvoid.net',
+    privacyEmail: 'privacy@taraxvoid.net',
     /**
      * Sender for all mail the site sends (Emdash sign-in links and invites,
      * contact-form messages), through Cloudflare Email Sending. Its domain
      * must be onboarded there first or Cloudflare rejects the message.
+     * Contact-form messages are also delivered here, so it needs an inbox.
      */
     mailFrom: 'contact@taraxvoid.net',
     /**
      * Optional place to report accessibility problems in public (an issue
-     * tracker, say). Leave empty to use the contact email only.
+     * tracker, say). Leave empty to use the contact form only.
      */
     feedbackUrl: '',
     header: {
@@ -90,7 +89,7 @@ export const siteConfig = {
     },
     legal: {
         /** ISO date the legal pages were last reviewed. Update on each edit. */
-        updated: '2026-12-07',
+        updated: '2026-12-27',
         /** Whose law governs the terms, e.g. 'the State of Nebraska, USA'. */
         jurisdiction: 'the State of California, USA',
         /** Show the CCPA/CPRA opt-out page. Only needed if you sell or share data. */
@@ -134,8 +133,10 @@ export const siteConfig = {
     turnstileSiteKey: '0x4AAAAAAFJlbd0V5F4X3byG',
     /**
      * Contact form (/contact): Turnstile bot check, one message per visitor
-     * per hour, emailed from `mailFrom` to `contactEmail`. Off by default.
-     * Enabling it adds Turnstile to the privacy and sub-processor pages.
+     * per hour, emailed from and to `mailFrom`. Enabling it adds Turnstile
+     * to the privacy and sub-processor pages. No general email address is
+     * published: terms, accessibility and llms.txt link to this form, so
+     * give them another contact before turning it off.
      */
     contact: {
         enabled: true,

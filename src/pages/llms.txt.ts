@@ -11,7 +11,6 @@ export const GET: APIRoute = async ({ url, locals }) => {
     const body = llmsTxt({
         context: locals.context,
         origin: contextOrigin(url, locals.context, locals.production),
-        contactEmail: siteConfig.contactEmail,
         extraPages: siteConfig.llmsPages,
         posts: locals.context.canonical ? (await allEntries()).entries : [],
     })

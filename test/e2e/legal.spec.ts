@@ -154,7 +154,7 @@ test('words keep their spaces across source line breaks', async ({ page }) => {
     await page.goto('/accessibility')
     const main = page.locator('main')
     await expect(main).toContainText('build to WCAG 2.2 as our guideline')
-    await expect(main).toContainText(`us at ${siteConfig.contactEmail}.`)
+    await expect(main).toContainText('us through the contact form.')
 })
 
 test('the privacy page describes the storage the site really uses', async ({

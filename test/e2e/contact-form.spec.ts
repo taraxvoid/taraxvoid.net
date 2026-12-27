@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 
 // The fixture page exists only in builds with PUBLIC_E2E_FIXTURES=1
 // (build:e2e). The form needs JavaScript (Turnstile), so it must stay hidden
-// until its script runs; without JavaScript the page's email address is the
-// way to get in touch.
+// until its script runs; without JavaScript /contact says how else to get
+// in touch.
 const FIXTURE = '/e2e/contact-form'
 
 test.describe('with JavaScript', () => {

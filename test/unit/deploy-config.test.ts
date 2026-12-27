@@ -41,11 +41,10 @@ describe('astro.config.mjs', () => {
         emdash.mockClear()
     })
 
-    test('configures the Emdash email provider with the shared sender and reply-to', async () => {
+    test('configures the Emdash email provider with the shared sender', async () => {
         await import('../../astro.config.mjs')
         expect(cloudflareEmail).toHaveBeenCalledWith({
             from: { email: siteConfig.mailFrom, name: siteConfig.name },
-            replyTo: siteConfig.contactEmail,
         })
         expect(emdash).toHaveBeenCalledWith(
             expect.objectContaining({

@@ -12,7 +12,6 @@ const site = (business: Partial<SiteIdentity['business']> = {}) => ({
     name: 'Soundry',
     description: 'Experimental music education.',
     url: 'https://example.org',
-    contactEmail: 'hi@example.org',
     business: {
         type: 'MusicSchool',
         logo: '',
@@ -34,7 +33,6 @@ describe('businessSchema', () => {
             name: 'Soundry',
             description: 'Experimental music education.',
             url: 'https://example.org',
-            email: 'hi@example.org',
         })
     })
 
