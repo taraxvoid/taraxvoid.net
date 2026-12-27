@@ -113,7 +113,7 @@ Security Engineer (Security Operations, Counter-Espionage)
 
 - voidflow (github.com/taraxvoid/voidflow): Secure-by-default CI/CD with drift checking and release gating
 - rookery (github.com/taraxvoid/rookery): Tiered coding-agent personas with policy-as-code sandboxing and cost containment
-- voidbox (github.com/taraxvoid/voidbox): Agentic development sandbox with strict constraints and human-in-the-loop gates
+- voidbox (github.com/taraxvoid/voidbox): Agentic development sandbox with strict network constraints and human-in-the-loop gates
 - voidsite (github.com/taraxvoid/voidsite): Site template with security, a11y and supply-chain gates built in
 - trailguide (github.com/taraxvoid/trailguide): Job-search TUI with resume tailoring via (constrained) AI
 - 18xx.games (Ruby, github.com/tobymao/18xx): Top 15 contributor to an online train-company simulator

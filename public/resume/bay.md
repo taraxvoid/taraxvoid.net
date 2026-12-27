@@ -2,7 +2,7 @@
 
 Hayward, CA (San Francisco Bay Area) - open to onsite / hybrid
 
-Platform and security engineer building guardrails for coding agents and LLM products: sandboxed agent development, LLM cost telemetry and provider fallback, and CI gates agents share with developers. 15 years across product security, threat intelligence and production operations at Datadog, Salesforce, Yahoo, Tile and MITRE. Founder of RavenFlight, an agent-native conversion platform.
+Platform engineer focused on developer experience and developer joy, building guardrails for coding agents and LLM products that stay out of the way: sandboxed agents, LLM cost telemetry and shared CI gates. 15 years across product security, threat intelligence and production operations at Datadog, Salesforce, Yahoo, Tile and MITRE. Founder of RavenFlight, an agent-native conversion platform.
 
 ## Highlights
 
@@ -18,13 +18,13 @@ University of Nebraska at Omaha - B.S. Computer Science, Minor in Psychology, ma
 
 ## Core Skills
 
-- Platform & Infrastructure: Kubernetes (EKS, AKS, self-hosted), Helm, Docker, Terraform, Ansible
-- Cloud: AWS, Azure, serverless, hybrid / on-prem, regulated / classified environments
-- CI/CD & DevEx: GitLab / GitHub (self-hosted runners), custom tooling for developer happiness and productivity
+- DevEx & CI/CD: GitHub Actions / GitLab CI (self-hosted runners), Python CLI tooling, release automation
+- Platform & Infrastructure: Kubernetes (EKS, AKS, self-hosted), Helm, Docker, Terraform / OpenTofu, Ansible
+- Cloud: AWS, Azure, GCP, Cloudflare, serverless, hybrid / on-prem, regulated / classified environments
 - Agentic Development: Claude / Copilot with sandboxing, human-in-the-loop, cost containment
-- DevSecOps & Supply Chain: review gates, release attestation, policy-as-code, secret scanning, CodeQL / Semgrep
+- DevSecOps & Supply Chain: review gates, release attestation, policy-as-code, secret scanning, CodeQL / Semgrep / Snyk
 - Secrets & Identity: HashiCorp Vault, AWS KMS, Azure Key Vault
-- Languages: Python, TypeScript, Ruby, Bash / Shell, SQL, Go
+- Languages: Python, TypeScript / JavaScript, Ruby, Bash / Shell, SQL, Go
 - Data Engineering: Postgres / SQL, high-scale processing pipelines
 
 ## Experience
@@ -113,7 +113,7 @@ Security Engineer (Security Operations, Counter-Espionage)
 
 - voidflow (github.com/taraxvoid/voidflow): Secure-by-default CI/CD with drift checking and release gating
 - rookery (github.com/taraxvoid/rookery): Tiered coding-agent personas with policy-as-code sandboxing and cost containment
-- voidbox (github.com/taraxvoid/voidbox): Agentic development sandbox with strict constraints and human-in-the-loop gates
+- voidbox (github.com/taraxvoid/voidbox): Agentic development sandbox with strict network constraints and human-in-the-loop gates
 - voidsite (github.com/taraxvoid/voidsite): Site template with security, a11y and supply-chain gates built in
 - trailguide (github.com/taraxvoid/trailguide): Job-search TUI with resume tailoring via (constrained) AI
-- 18xx.games (Ruby, github.com/tobymao/18xx): Core contributor for online train-company simulator
+- 18xx.games (Ruby, github.com/tobymao/18xx): Top 15 contributor to an online train-company simulator
