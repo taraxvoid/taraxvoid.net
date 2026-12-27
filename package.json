@@ -29,6 +29,7 @@
         "check:placeholders": "node scripts/check-placeholders.ts",
         "build:e2e:gtm": "PUBLIC_GTM_ID=GTM-E2ETEST123 astro build",
         "test:e2e:gtm": "aube run build:e2e:gtm && PUBLIC_GTM_ID=GTM-E2ETEST123 playwright test test/e2e/consent-gtm.spec.ts test/e2e/legal.spec.ts",
+        "slides": "aube dlx @marp-team/marp-cli@4.5.1 --no-stdin --allow-local-files --theme writing/theme.css",
         "test:e2e:editor": "sh scripts/test-editor-e2e.sh"
     },
     "dependencies": {

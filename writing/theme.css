@@ -1,0 +1,119 @@
+/*
+ * @theme taraxvoid
+ * @size 16:9 1280px 720px
+ *
+ * Marp theme for talks. Dark, because it reads better in a dim room. Fonts are
+ * the site's OFL ones; Redaction is licensed to the domain only, so it stays
+ * out of decks. Font URLs resolve from the rendered file, next to slides.md.
+ */
+@font-face {
+    font-family: "Spectral";
+    font-weight: 400;
+    src: url("../../public/fonts/spectral/spectral-latin-400-normal.woff2")
+        format("woff2");
+}
+
+@font-face {
+    font-family: "Spectral";
+    font-weight: 700;
+    src: url("../../public/fonts/spectral/spectral-latin-700-normal.woff2")
+        format("woff2");
+}
+
+@font-face {
+    font-family: "Courier Prime";
+    font-weight: 400;
+    src: url("../../public/fonts/courier-prime/courier-prime-latin-400-normal.woff2")
+        format("woff2");
+}
+
+section {
+    box-sizing: border-box;
+    width: 1280px;
+    height: 720px;
+    padding: 56px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #2b2935;
+    color: #e8eaed;
+    font:
+        34px / 1.4 "Spectral",
+        Georgia,
+        serif;
+}
+
+h1,
+h2 {
+    margin: 0 0 28px;
+    line-height: 1.15;
+}
+
+h1 {
+    font-size: 68px;
+}
+
+h2 {
+    font-size: 48px;
+}
+
+p,
+ul,
+ol,
+pre,
+table {
+    margin: 0 0 24px;
+}
+
+li + li {
+    margin-top: 12px;
+}
+
+a {
+    color: #7db7ff;
+}
+
+strong {
+    color: #ffd479;
+}
+
+code {
+    font-family: "Courier Prime", monospace;
+    color: #ffd479;
+}
+
+pre {
+    padding: 24px 28px;
+    border: 2px solid #4a4759;
+    border-radius: 8px;
+    background: #171a21;
+    font-size: 27px;
+    line-height: 1.35;
+}
+
+pre code {
+    color: #e8eaed;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 12px 28px 12px 0;
+    border-bottom: 2px solid #4a4759;
+    text-align: left;
+    vertical-align: top;
+}
+
+section::after {
+    position: absolute;
+    right: 40px;
+    bottom: 28px;
+    color: #a4abb8;
+    font:
+        20px "Courier Prime",
+        monospace;
+    content: attr(data-marpit-pagination);
+}
