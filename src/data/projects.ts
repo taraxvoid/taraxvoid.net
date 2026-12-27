@@ -27,6 +27,14 @@ export const projects: Project[] = [
     },
     {
         group: 'open-source',
+        title: 'Voidsite',
+        description:
+            'Business site starter on Astro, Emdash and Cloudflare Workers, with accessibility tests, consent handling and per-PR previews built in.',
+        annotation: 'this site runs on it',
+        repo: 'https://github.com/taraxvoid/voidsite',
+    },
+    {
+        group: 'open-source',
         title: '18xx.games',
         description:
             'Online play for the 18xx railroad board games, in Ruby. Engine and rules fixes across about 46 game titles, plus UI changes.',
