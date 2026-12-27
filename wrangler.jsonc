@@ -27,12 +27,19 @@
     // links and invites, and contact-form messages. Onboard the sender
     // domain first (see README).
     "send_email": [{ "name": "EMAIL" }],
-    // Form rate limits (hashed IP, 1 hour TTL). Provisioned on deploy.
     "kv_namespaces": [
         {
+            // Form rate limits (hashed IP, 1 hour TTL).
             "binding": "RATE_LIMIT",
             // Reused from the old taraxvoid.com worker.
             "id": "6690b256f8c74fc6b8cf76bbecd78006"
+        },
+        {
+            // The Astro adapter's session store. Keep the id pinned: without
+            // it wrangler creates a namespace on deploy, and the CI token has
+            // no KV access. Reused from the old taraxvoid-net worker.
+            "binding": "SESSION",
+            "id": "a4f822a987c74b508e561a30b12ea9fb"
         }
     ],
     "d1_databases": [
@@ -56,9 +63,7 @@
     // (see README). Cron triggers and routes
     // stay top-level only; they do not apply to previews.
     "previews": {
-        // Reused from the old taraxvoid.com worker's previews. SESSION is the
-        // Astro adapter's session store; production gets it provisioned on
-        // deploy.
+        // Reused from the old taraxvoid.com worker's previews.
         "kv_namespaces": [
             {
                 "binding": "SESSION",
