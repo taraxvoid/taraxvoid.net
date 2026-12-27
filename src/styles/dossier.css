@@ -163,9 +163,9 @@ a:hover {
 
 /*
  * Masthead: SiteHeader restyled, closed off by a rule underneath; the
- * lockup sits left; Resume | Contact, the GitHub icon and the theme toggle
- * right. Under 64rem there are two rows: lockup and GitHub handle, then
- * equal buttons and the toggle. Nothing changes rows when it condenses.
+ * lockup sits left; Resume | Contact, the GitHub button and the theme toggle
+ * right, all one height. Under 64rem the lockup has a row of its own above
+ * them. Nothing changes rows when it condenses.
  */
 .site-header-bar {
     background: var(--paper);
@@ -272,13 +272,14 @@ a:hover {
 
 .header-handle {
     display: inline-flex;
+    flex: none;
     align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-redaction-20);
-    font-size: 0.9375rem;
-    letter-spacing: 0.025em;
-    color: var(--ink);
-    text-underline-offset: 3px;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid var(--verified);
+    border-radius: 0.5rem;
+    color: var(--verified);
 }
 
 .header-links a {
@@ -297,7 +298,7 @@ a:hover {
     text-decoration: none;
 }
 
-.header-links a:hover {
+:is(.header-links a, .header-handle):hover {
     background: color-mix(in oklab, var(--verified) 10%, transparent);
     color: var(--verified);
 }
@@ -308,13 +309,7 @@ a:hover {
 }
 
 .theme-toggle {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-}
-
-.theme-toggle label {
-    padding: 0.2rem 0.5rem;
-    border-color: var(--paper-line);
+    color: var(--verified);
 }
 
 @media (min-width: 40rem) {
@@ -334,31 +329,17 @@ a:hover {
     }
 }
 
-/* Too narrow for the handle's text: beside the links on the full-width
-   sheet, and beside the lockup on phones. Its aria-label names it. */
-@media (width < 40rem) or (width >= 64rem) {
-    .header-handle span {
-        display: none;
-    }
-}
-
 /* Under 64rem the sheet is too narrow for one row once Blog is there. The
-   lockup and the handle overlap one full-width cell, so the lockup's width
-   never moves anything else. */
+   lockup has the first row to itself, so its width never moves anything. */
 @media (width < 64rem) {
     .site-header nav {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto auto;
     }
 
     .site-header nav .lockup {
-        grid-area: 1 / 1 / 2 / -1;
+        grid-column: 1 / -1;
         justify-self: start;
-    }
-
-    .header-handle {
-        grid-area: 1 / 1 / 2 / -1;
-        justify-self: end;
     }
 
     .header-links a {
@@ -367,7 +348,7 @@ a:hover {
     }
 }
 
-/* Phones: three buttons and the toggle still fit one row. */
+/* Phones: three links, GitHub and the toggle still fit one row. */
 @media (width < 40rem) {
     .site-header nav {
         column-gap: 0.25rem;
@@ -375,14 +356,6 @@ a:hover {
 
     .header-links {
         gap: 0.25rem;
-    }
-
-    .theme-toggle {
-        gap: 0.125rem;
-    }
-
-    .site-header .theme-toggle label {
-        padding-inline: 0.375rem;
     }
 
     .header-links a {
@@ -649,11 +622,6 @@ a:hover {
     /* Courier's thin strokes wash out in gray on the dark sheet (#17). */
     color: light-dark(var(--secondary), var(--ink));
     white-space: nowrap;
-}
-
-.home-contact {
-    margin: 0;
-    font-size: 0.9375rem;
 }
 
 .work-entry-title {

@@ -1,58 +1,43 @@
 ---
-const options = [
-    {
-        value: 'system',
-        label: 'System',
-        icon: 'M2 3h12v8H2zM5.5 14h5M8 11v3',
-    },
-    {
-        value: 'light',
-        label: 'Light',
-        icon: 'M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6M8 1v1M8 14v1M1 8h1M14 8h1M3 3l.7.7M12.3 12.3l.7.7M13 3l-.7.7M3.7 12.3L3 13',
-    },
-    {
-        value: 'dark',
-        label: 'Dark',
-        icon: 'M13.5 9.5A6 6 0 0 1 6.5 2.5A6 6 0 1 0 13.5 9.5z',
-    },
-]
 ---
 
 {/* Hidden until the script runs: without JS a dead control would be worse
-    than none, and the site already follows the browser preference. */}
-<fieldset class="theme-toggle" data-theme-toggle hidden>
-    <legend>Color theme</legend>
-    {
-        options.map((o) => (
-            <label>
-                <input type="radio" name="theme" value={o.value} />
-                {/* Shown instead of the text in a phone-width header. */}
-                <svg
-                    class="theme-toggle-icon"
-                    aria-hidden="true"
-                    viewBox="0 0 16 16"
-                    width="16"
-                    height="16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
-                    <path d={o.icon} />
-                </svg>
-                <span class="theme-toggle-text">{o.label}</span>
-            </label>
-        ))
-    }
-</fieldset>
+    than none, and the site already follows the browser preference. Which way
+    the half-filled sun faces is CSS (global.css), so it never flashes. */}
+<button
+    type="button"
+    class="theme-toggle"
+    data-theme-toggle
+    aria-label="Toggle color theme"
+    hidden
+>
+    <svg
+        class="theme-toggle-icon"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    >
+        <circle cx="12" cy="12" r="5"></circle>
+        <path d="M12 7a5 5 0 0 0 0 10z" fill="currentColor"></path>
+        <path
+            d="M12 1.5v2M12 20.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M1.5 12h2M20.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"
+        ></path>
+    </svg>
+</button>
 
 <script>
     import {
         applyPreference,
-        parsePreference,
         readStoredPreference,
+        resolveTheme,
         themeColorFor,
+        togglePreference,
         writeStoredPreference,
     } from "../lib/theme";
     import type { ResolvedTheme, ThemePreference } from "../lib/theme";
@@ -76,24 +61,34 @@ const options = [
         }
     }
 
-    const toggle = document.querySelector<HTMLFieldSetElement>(
+    const toggle = document.querySelector<HTMLButtonElement>(
         "[data-theme-toggle]",
     );
     if (toggle) {
-        const inputs = [
-            ...toggle.querySelectorAll<HTMLInputElement>('input[name="theme"]'),
-        ];
-        const current = readStoredPreference(safeStorage());
-        for (const input of inputs) input.checked = input.value === current;
-        toggle.hidden = false;
+        const prefersDark = matchMedia("(prefers-color-scheme: dark)");
+        // Kept here too: storage can be blocked, and the button must still
+        // flip back and forth.
+        let preference = readStoredPreference(safeStorage());
 
-        toggle.addEventListener("change", (event) => {
-            const preference = parsePreference(
-                (event.target as HTMLInputElement).value,
+        // Named for what a press does.
+        const label = () => {
+            const dark =
+                resolveTheme(preference, prefersDark.matches) === "dark";
+            toggle.setAttribute(
+                "aria-label",
+                dark ? "Switch to light theme" : "Switch to dark theme",
             );
+        };
+        label();
+        toggle.hidden = false;
+        prefersDark.addEventListener("change", label);
+
+        toggle.addEventListener("click", () => {
+            preference = togglePreference(preference, prefersDark.matches);
             applyPreference(document.documentElement, preference);
             writeStoredPreference(safeStorage(), preference);
             syncThemeColor(preference);
+            label();
         });
     }
 </script>

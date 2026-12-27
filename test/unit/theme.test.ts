@@ -8,6 +8,7 @@ import {
     THEME_STORAGE_KEY,
     themeColorFor,
     themeInitScript,
+    togglePreference,
     writeStoredPreference,
 } from '../../src/lib/theme'
 
@@ -121,6 +122,21 @@ describe('resolveTheme', () => {
     it('lets an explicit choice win over the browser', () => {
         expect(resolveTheme('light', true)).toBe('light')
         expect(resolveTheme('dark', false)).toBe('dark')
+    })
+})
+
+describe('togglePreference', () => {
+    it.each([
+        ['system', false, 'dark'],
+        ['system', true, 'light'],
+        // Back to what the browser prefers: follow it again.
+        ['dark', false, 'system'],
+        ['light', true, 'system'],
+        // The browser changed its mind after an explicit choice.
+        ['dark', true, 'light'],
+        ['light', false, 'dark'],
+    ] as const)('%s with prefersDark=%s goes to %s', (pref, dark, next) => {
+        expect(togglePreference(pref, dark)).toBe(next)
     })
 })
 

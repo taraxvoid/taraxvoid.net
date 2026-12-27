@@ -63,7 +63,7 @@ test('stays pinned to the top and keeps links and buttons', async ({
 
     const bar = await page.locator('.site-header-bar').boundingBox()
     expect(bar?.y).toBe(0)
-    await expect(page.getByRole('group', { name: 'Color theme' })).toBeVisible()
+    await expect(page.locator('.theme-toggle')).toBeVisible()
     await expect(brand(page)).toBeVisible()
     for (const link of await page
         .getByRole('navigation', { name: 'Main' })
@@ -203,7 +203,7 @@ test('focusing a header control while condensed does not scroll the page', async
     )
     const before = await page.evaluate(() => window.scrollY)
     await brand(page).focus()
-    await page.getByRole('radio', { name: 'Dark', exact: true }).focus()
+    await page.locator('.theme-toggle').focus()
     expect(await page.evaluate(() => window.scrollY)).toBe(before)
     await expect(header(page)).toHaveAttribute('data-condensed', '')
 })
@@ -337,9 +337,8 @@ test.describe('with an SVG wordmark', () => {
     test('follows the theme toggle, not just the browser', async ({ page }) => {
         await openTall(page)
         await addWordmark(page)
-        await page.getByRole('radio', { name: 'Light', exact: true }).check()
         const light = await fillOf(page, 'plain')
-        await page.getByRole('radio', { name: 'Dark', exact: true }).check()
+        await page.locator('.theme-toggle').click()
         const dark = await fillOf(page, 'plain')
         expect(dark).not.toBe(light)
         expect(dark).toBe(await headerColor(page))
@@ -384,11 +383,18 @@ test.describe('with an SVG wordmark', () => {
 // the spacing, but every link and button stays in view, on its own row.
 interface HeaderLayout {
     bar: number
-    /** Right edge of the lockup, and left edge of the GitHub handle. */
+    /** Right edge of the lockup. */
     lockup: number
-    handle: { left: number; right: number; row: number }
-    /** Header links and theme toggle: left and right edges, row (center). */
-    controls: { name: string; left: number; right: number; row: number }[]
+    /** How far the logo's XV is from its T; null without that logo. */
+    logoGap: number | null
+    /** Links, GitHub button and theme toggle: edges, row (center), height. */
+    controls: {
+        name: string
+        left: number
+        right: number
+        row: number
+        height: number
+    }[]
 }
 
 const layout = (page: Page): Promise<HeaderLayout> =>
@@ -400,6 +406,7 @@ const layout = (page: Page): Promise<HeaderLayout> =>
                 left,
                 right,
                 row: top + height / 2,
+                height,
             }
         }
         const one = (selector: string) => {
@@ -407,12 +414,20 @@ const layout = (page: Page): Promise<HeaderLayout> =>
             if (!el) throw new Error(`no ${selector}`)
             return el
         }
+        const t = document.querySelector('.logo-t')
+        const xv = document.querySelector('.logo-xv')
         return {
             bar: one('.site-header-bar').getBoundingClientRect().height,
             lockup: one('.lockup').getBoundingClientRect().right,
-            handle: measure(one('.header-handle')),
+            logoGap:
+                xv && t
+                    ? xv.getBoundingClientRect().left -
+                      t.getBoundingClientRect().left
+                    : null,
             controls: [
-                ...document.querySelectorAll('.header-links a, .theme-toggle'),
+                ...document.querySelectorAll(
+                    '.header-links a, .header-handle, .theme-toggle',
+                ),
             ].map(measure),
         }
     })
@@ -421,9 +436,13 @@ const layout = (page: Page): Promise<HeaderLayout> =>
 function expectOneRow({ controls }: HeaderLayout, width: number) {
     expect(controls.length).toBeGreaterThan(1)
     let edge = 0
-    for (const { name, left, right, row } of controls) {
+    for (const { name, left, right, row, height } of controls) {
         const why = `"${name}" must fit the header's row at ${width}px; with more links than fit, change the header's design`
         expect(Math.abs(row - controls[0].row), why).toBeLessThan(2)
+        expect(height, `"${name}" is as tall as the links`).toBeCloseTo(
+            controls[0].height,
+            0,
+        )
         expect(left, why).toBeGreaterThanOrEqual(edge)
         expect(right, why).toBeLessThanOrEqual(width)
         edge = right
@@ -533,6 +552,10 @@ for (const width of [360, 390, 412, 639, 640, 767, 768, 1023, 1024, 1280]) {
                     for (const pick of [
                         (f: HeaderLayout) => f.bar,
                         (f: HeaderLayout) => f.lockup,
+                        // The letters slide too, not just the box around them.
+                        ...(last.logoGap === null
+                            ? []
+                            : [(f: HeaderLayout) => f.logoGap ?? 0]),
                     ]) {
                         const total = pick(frames[0]) - pick(last)
                         expect(total).toBeGreaterThan(0)
@@ -572,24 +595,6 @@ test.describe('with the site name in text', () => {
             await scrollTo(page, 900)
             await expect(header(page)).toHaveAttribute('data-condensed', '')
             expect(await size()).toBeLessThan(full)
-        })
-    }
-})
-
-test.describe('the GitHub handle', () => {
-    for (const width of [360, 390, 640, 1023, 1024]) {
-        test(`stays clear of the logo at ${width}px`, async ({ page }) => {
-            await page.setViewportSize({ width, height: 800 })
-            await openAsProduction(page)
-            const { lockup, handle, controls } = await layout(page)
-            expect(handle.left).toBeGreaterThanOrEqual(lockup)
-            expect(handle.right).toBeLessThanOrEqual(width)
-            // Its own row beside the logo, or the links' row at full width.
-            if (width < 1024) expect(handle.row).toBeLessThan(controls[0].row)
-            else expect(Math.abs(handle.row - controls[0].row)).toBeLessThan(2)
-            await expect(
-                page.getByRole('link', { name: 'taraxvoid on GitHub' }).first(),
-            ).toBeVisible()
         })
     }
 })

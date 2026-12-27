@@ -1,5 +1,5 @@
 /**
- * Light / dark / system theme handling, no library.
+ * Light / dark theme handling, no library.
  *
  * "system" means no `data-theme` attribute and nothing stored, so the CSS
  * follows `prefers-color-scheme` on its own (and keeps doing so with JS off).
@@ -68,6 +68,20 @@ export function resolveTheme(
 ): ResolvedTheme {
     if (preference === 'system') return prefersDark ? 'dark' : 'light'
     return preference
+}
+
+/**
+ * The header button's next preference. Landing back on what the browser
+ * prefers returns to "system", so the site keeps following the browser until
+ * the visitor picks against it.
+ */
+export function togglePreference(
+    preference: ThemePreference,
+    prefersDark: boolean,
+): ThemePreference {
+    const next =
+        resolveTheme(preference, prefersDark) === 'dark' ? 'light' : 'dark'
+    return next === resolveTheme('system', prefersDark) ? 'system' : next
 }
 
 // Browser chrome colors. Keep in sync with --bg in src/styles/global.css.
