@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test'
 import { providers } from '../../src/lib/newsletter'
 import { siteConfig } from '../../src/site.config'
+import { expect, test } from './fixtures'
 
 const pages = [
     { path: '/privacy', heading: 'Privacy' },
