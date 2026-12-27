@@ -14,7 +14,7 @@ export const projects: Project[] = [
         group: 'open-source',
         title: 'Voidflow',
         description:
-            'Open-source CI/CD workflows with security, accessibility, performance and license gating. Used across my sites.',
+            'Open-source CI/CD workflows with security, accessibility, performance and license gating.',
         annotation: 'published to npm with provenance',
         repo: 'https://github.com/taraxvoid/voidflow',
     },
