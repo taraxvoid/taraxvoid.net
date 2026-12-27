@@ -15,6 +15,5 @@ export default {
         account: 'c6a445a43a801403a8e33968be40c19c',
         adminTokenEnv: 'CF_TOKEN_ADMIN',
         envs: [{ env: 'prod' }, { env: 'preview', secret: 'repo', zones: [] }],
-        retire: ['voidflow:taraxvoid/taraxvoid.net:prod'],
     },
 }
