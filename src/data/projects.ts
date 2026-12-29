@@ -45,16 +45,6 @@ export const projects: Project[] = [
     },
     {
         group: 'open-source',
-        title: '18xx.games',
-        description:
-            'Online play for the 18xx railroad board games, in Ruby. Engine and rules fixes across about 46 game titles, plus UI changes.',
-        href: 'https://18xx.games',
-        linkLabel: 'Website',
-        annotation: '321 commits, top 15 contributor',
-        repo: 'https://github.com/tobymao/18xx',
-    },
-    {
-        group: 'open-source',
         title: 'QueerOmaha.net',
         description:
             "Community-driven noncommercial resource for Omaha's queer community.",
