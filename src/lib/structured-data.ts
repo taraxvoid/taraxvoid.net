@@ -19,7 +19,6 @@ export interface SiteIdentity {
     name: string
     description: string
     url: string
-    contactEmail: string
     business: BusinessConfig
 }
 
@@ -59,7 +58,6 @@ export const businessSchema = (site: SiteIdentity) => {
         description: site.description,
         url: site.url,
         logo: b.logo,
-        email: site.contactEmail,
         telephone: b.telephone,
         address: { '@type': 'PostalAddress', ...b.address },
         areaServed: b.areaServed,

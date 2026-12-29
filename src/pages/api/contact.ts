@@ -24,7 +24,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
                     data,
                     siteConfig.name,
                     siteConfig.mailFrom,
-                    siteConfig.contactEmail,
+                    siteConfig.mailFrom,
                 ),
             )
             return true

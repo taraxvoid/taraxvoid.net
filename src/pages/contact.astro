@@ -14,15 +14,12 @@ const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
 
 <Base
     title="Contact"
-    description={`Contact ${siteConfig.name}: send a message or email ${siteConfig.contactEmail}.`}
+    description={`Contact ${siteConfig.name}: send a message.`}
     canonical={canonical}
 >
     <article class="contact">
         <h1>Contact</h1>
         <div class="contact-details">
-            <DossierRow label="Email">
-                <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
-            </DossierRow>
             <DossierRow label="GitHub">
                 <a href="https://github.com/taraxvoid">taraxvoid</a>
             </DossierRow>
@@ -35,9 +32,15 @@ const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
         <section aria-labelledby="send">
             <SectionHeading id="send">Send a message</SectionHeading>
             <p class="contact-lede">
-                The form reaches the same inbox as email. Leave your address
-                so I can write back.
+                The form goes straight to my inbox. Leave your address so I
+                can write back.
             </p>
+            <noscript>
+                <p>
+                    The form needs JavaScript. Without it, you can reach me on
+                    LinkedIn.
+                </p>
+            </noscript>
             <ContactForm />
         </section>
 
