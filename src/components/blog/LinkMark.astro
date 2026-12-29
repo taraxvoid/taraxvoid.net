@@ -1,0 +1,15 @@
+---
+import { sanitizeHref } from 'emdash'
+
+// Emdash's link mark has line breaks around its slot, and compressHTML keeps
+// them as spaces (see astro.config.mjs): "a link ." Keep this one on one line.
+interface Props {
+    node: { markDef: { href: string; blank?: boolean; title?: string } }
+}
+
+const { href: raw, blank, title } = Astro.props.node.markDef
+const href = sanitizeHref(raw)
+const newTab = blank && !href.startsWith('#')
+---
+
+<a href={href} title={title || undefined} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener noreferrer' : undefined}><slot /></a>

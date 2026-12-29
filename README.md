@@ -55,6 +55,7 @@ aube exec playwright install chromium webkit
 ## Editing content
 
 - **Blog:** in the CMS admin. Nothing links to `/blog` until an entry is published.
+- **Write-ups and talks:** drafted in `writing/`, see [its README](writing/README.md).
 - **Projects:** `src/data/projects.ts`
 - **Home page intro:** `src/pages/index.astro` and `src/components/dossier/Pitch.astro`
 - **Site details, legal pages and navigation:** `src/site.config.ts`

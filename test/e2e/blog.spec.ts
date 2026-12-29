@@ -59,6 +59,18 @@ test('entries are grouped by month and can be filtered', async ({ page }) => {
     ])
 })
 
+test('a link has no space before the punctuation after it', async ({
+    page,
+}) => {
+    await page.goto('/e2e/blog?view=entry')
+    const html = await page.locator('.blog-body a').evaluate((a) => ({
+        text: a.textContent,
+        next: a.nextSibling?.textContent,
+    }))
+    expect(html.text).toBe('a link')
+    expect(html.next).toMatch(/^\./)
+})
+
 test('Copy puts the command on the clipboard', async ({ page }) => {
     // A stand-in clipboard: reading the real one needs a permission.
     await page.addInitScript(() => {

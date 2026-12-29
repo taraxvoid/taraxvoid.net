@@ -1,6 +1,8 @@
 ---
+import { PortableText } from 'emdash/ui'
 import BlogArticle from '../../components/blog/BlogArticle.astro'
 import BlogList from '../../components/blog/BlogList.astro'
+import LinkMark from '../../components/blog/LinkMark.astro'
 import Base from '../../layouts/Base.astro'
 import { parseKind, toBlogEntry } from '../../lib/blog'
 
@@ -30,6 +32,19 @@ const entries = [
         },
     }),
 ]
+const body = [
+    {
+        _type: 'block',
+        _key: 'a',
+        style: 'normal',
+        markDefs: [{ _key: 'l', _type: 'link', href: '/resume' }],
+        children: [
+            { _type: 'span', _key: 'b', text: 'Context, with ', marks: [] },
+            { _type: 'span', _key: 'c', text: 'a link', marks: ['l'] },
+            { _type: 'span', _key: 'd', text: '.', marks: [] },
+        ],
+    },
+]
 const view = Astro.url.searchParams.get('view')
 const kind = parseKind(Astro.url.searchParams.get('kind'))
 ---
@@ -38,7 +53,10 @@ const kind = parseKind(Astro.url.searchParams.get('kind'))
     {
         view === 'entry' ? (
             <BlogArticle entry={entries[0]}>
-                <p>A paragraph of context about the command.</p>
+                <PortableText
+                    value={body}
+                    components={{ mark: { link: LinkMark } }}
+                />
             </BlogArticle>
         ) : (
             <BlogList entries={entries} kind={kind} />

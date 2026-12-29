@@ -2,6 +2,7 @@
 import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from 'emdash'
 import { Image, PortableText } from 'emdash/ui'
 import BlogArticle from '../../components/blog/BlogArticle.astro'
+import LinkMark from '../../components/blog/LinkMark.astro'
 import Base from '../../layouts/Base.astro'
 import { articleSchema, toBlogEntry } from '../../lib/blog'
 import { contextSiteName } from '../../lib/discovery'
@@ -56,7 +57,10 @@ const seo = getSeoMeta(post, {
             )
         }
         <div {...post.edit.content}>
-            <PortableText value={post.data.content} />
+            <PortableText
+                value={post.data.content}
+                components={{ mark: { link: LinkMark } }}
+            />
         </div>
     </BlogArticle>
 </Base>

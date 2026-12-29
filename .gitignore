@@ -17,6 +17,10 @@ data.db
 test-results
 playwright-report
 
+# Decks rendered by `aube run slides`
+writing/**/*.html
+writing/**/*.pdf
+
 # Local plans and design notes; the public docs live on the docs site
 docs/
 
