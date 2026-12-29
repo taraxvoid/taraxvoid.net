@@ -37,6 +37,14 @@ export const projects: Project[] = [
     },
     {
         group: 'open-source',
+        title: 'Voidsite',
+        description:
+            'Business site starter on Astro, Emdash and Cloudflare Workers, with accessibility tests, consent handling and per-PR previews built in.',
+        annotation: 'this site runs on it',
+        repo: 'https://github.com/taraxvoid/voidsite',
+    },
+    {
+        group: 'open-source',
         title: 'QueerOmaha.net',
         description:
             "Community-driven noncommercial resource for Omaha's queer community.",
