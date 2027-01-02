@@ -162,14 +162,43 @@ a:hover {
 }
 
 /*
- * Masthead: SiteHeader restyled, closed off by a rule underneath; the
- * lockup sits left; Resume | Contact, the GitHub button and the theme toggle
+ * Masthead: SiteHeader restyled, framed by brackets on its top corners and a
+ * rule underneath; the lockup sits left; Resume | Contact, the GitHub button and the theme toggle
  * right, all one height. Under 64rem the lockup has a row of its own above
- * them. Nothing changes rows when it condenses.
+ * them, with a hairline between. Nothing changes rows when it condenses.
  */
+.site-header {
+    /* Height of every link and button, close to the text inside. */
+    --header-control: 2.25rem;
+}
+
 .site-header-bar {
+    position: relative;
     background: var(--paper);
     border-bottom: 2px solid var(--ink);
+}
+
+/* Borders, not backgrounds, so forced colors keep them. */
+.site-header-bar::before,
+.site-header-bar::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 0 solid var(--ink);
+    border-block-start-width: 2px;
+    pointer-events: none;
+}
+
+.site-header-bar::before {
+    inset-inline-start: 0;
+    border-inline-start-width: 2px;
+}
+
+.site-header-bar::after {
+    inset-inline-end: 0;
+    border-inline-end-width: 2px;
 }
 
 .site-header nav {
@@ -275,8 +304,8 @@ a:hover {
     flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
+    inline-size: var(--header-control);
+    block-size: var(--header-control);
     border: 1px solid var(--verified);
     border-radius: 0.5rem;
     color: var(--verified);
@@ -286,16 +315,28 @@ a:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-block-size: 2.75rem;
-    padding: 0.5rem 1rem;
+    min-block-size: var(--header-control);
+    padding: 0.25rem 0.625rem;
     border: 1px solid var(--verified);
     border-radius: 0.5rem;
     color: var(--verified);
     font-family: var(--font-redaction-35);
-    font-size: 0.875rem;
-    letter-spacing: 0.08em;
+    font-size: 0.9375rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
     text-transform: uppercase;
     text-decoration: none;
+}
+
+/* The tap area stays 2.75rem tall around the smaller buttons. */
+:is(.header-links a, .header-handle, .site-header .theme-toggle) {
+    position: relative;
+}
+
+:is(.header-links a, .header-handle, .site-header .theme-toggle)::after {
+    content: "";
+    position: absolute;
+    inset: -0.3125rem -1px;
 }
 
 :is(.header-links a, .header-handle):hover {
@@ -308,7 +349,9 @@ a:hover {
     color: var(--on-verified);
 }
 
-.theme-toggle {
+.site-header .theme-toggle {
+    inline-size: var(--header-control);
+    block-size: var(--header-control);
     color: var(--verified);
 }
 
@@ -320,12 +363,6 @@ a:hover {
     .site-header nav {
         gap: 0.5rem;
         padding: 1rem 1.25rem;
-    }
-
-    /* Tight enough that Resume, Blog, Contact and the toggle stay beside the
-       lockup on the full-width sheet. */
-    .header-links a {
-        padding-inline: 0.75rem;
     }
 }
 
@@ -339,7 +376,17 @@ a:hover {
 
     .site-header nav .lockup {
         grid-column: 1 / -1;
+        grid-row: 1;
         justify-self: start;
+    }
+
+    /* The hairline runs the full width, like the rule under the bar. */
+    .site-header nav::before {
+        content: "";
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-inline: -0.75rem;
+        border-block-start: 1px solid var(--paper-line);
     }
 
     .header-links a {
@@ -348,9 +395,20 @@ a:hover {
     }
 }
 
+@media (40rem <= width < 64rem) {
+    .site-header nav {
+        row-gap: 0.75rem;
+    }
+
+    .site-header nav::before {
+        margin-inline: -1.25rem;
+    }
+}
+
 /* Phones: three links, GitHub and the toggle still fit one row. */
 @media (width < 40rem) {
     .site-header nav {
+        row-gap: 0.625rem;
         column-gap: 0.25rem;
     }
 
@@ -360,7 +418,7 @@ a:hover {
 
     .header-links a {
         padding-inline: 0.25rem;
-        font-size: 0.8125rem;
+        font-size: 0.875rem;
         letter-spacing: normal;
     }
 
