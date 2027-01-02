@@ -23,7 +23,7 @@ const downloadName = (ext: string) => `resume_Tara-X-Void-${stamp}.${ext}`
 <article class="resume">
     <h1>Resume</h1>
     <div class="resume-meta">
-        <DossierRow label="Based">{resume.location}</DossierRow>
+        <DossierRow label="Location">{resume.location}</DossierRow>
         <p class="resume-downloads">
             <a href={`${path}.pdf`} download={downloadName('pdf')}>Download resume as PDF file (.pdf)</a>
             <a href={`${path}.md`} download={downloadName('md')}>Download resume as Markdown file (.md)</a>

@@ -87,6 +87,27 @@ test('condensing never moves the page content', async ({ page }) => {
     expect(await mainTop(page)).toBe(before)
 })
 
+// The buttons are 2.25rem tall; a pseudo-element extends the tap area.
+test('links and buttons keep a 44px tall tap area', async ({ page }) => {
+    await openTall(page)
+    const misses = await page.evaluate(() => {
+        const controls = document.querySelectorAll(
+            '.header-links a, .header-handle, .theme-toggle',
+        )
+        return [...controls]
+            .filter((el) => {
+                const { left, top, width, height } = el.getBoundingClientRect()
+                const x = left + width / 2
+                const center = top + height / 2
+                return [center - 21.5, center + 21.5].some(
+                    (y) => document.elementFromPoint(x, y) !== el,
+                )
+            })
+            .map((el) => el.className || el.textContent?.trim())
+    })
+    expect(misses).toEqual([])
+})
+
 test('full size, the logo links home', async ({ page }) => {
     await openTall(page)
     await expect(brand(page)).toHaveAttribute('href', '/')
